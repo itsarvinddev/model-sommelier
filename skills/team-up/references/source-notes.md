@@ -62,6 +62,14 @@ Individual people's write-ups, not vendor guidance. Each describes one setup, an
 - Codex: [`/goal`](https://learn.chatgpt.com/use-cases/follow-goals) keeps the session working toward one objective, and the model itself decides when it is reached.
 - Not yet tried: a team run with a goal active. The rules for it in `harnesses.md` follow from the documentation, not from a run.
 
+## First run under the 2026-11-29 rules
+
+One end-to-end run in T3 Code, on a small test project whose tests bind a fixed port and empty a shared data file: three features, three builders in parallel, four auditors, one re-check. It took 29 minutes and asked the user nothing.
+
+- Held: every builder, auditor and the re-check got its own port and data file, and the shared data file was untouched; every brief told its member to start no agents; the real-user-input focus found a search fault with non-English letters; one audit round and one re-check; each finding was reproduced with a failing test before it was fixed.
+- Corrected afterwards: the note on checking a member's model first pointed at a tool that returns the configured model. The executed model is in the thread's run list, and only for some providers. The machine-load note said "a large team" and did not fire with four members running; it now names a number.
+- Not covered by the run: a supervised member, a real fallback swap, a machine short of memory, `/goal` and side questions.
+
 ## Skill format
 
 - [Agent Skills best practices](https://agentskills.io/skill-creation/best-practices) and [Claude skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices): a third-person description that says what the skill does and when to use it, a short SKILL.md with detail in reference files linked directly from it, and testing with every model that will use it.

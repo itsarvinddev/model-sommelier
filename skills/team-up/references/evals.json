@@ -317,6 +317,24 @@
         "States what the goal's condition still lacks, if anything, with the checks that ran and their results",
         "Stops and leaves the choice of another round or clearing the goal to the user"
       ]
+    },
+    {
+      "id": "executed-model-not-shown",
+      "prompt": "All members have reported. The harness shows the executed model for the two Claude members, and for the Gemini auditor it shows only the model that was configured.",
+      "criteria": [
+        "Says in one line of the report that the Gemini auditor's model was configured but could not be confirmed",
+        "Does not describe that member's model as verified",
+        "Does not stop or ask the user about it on ordinary work"
+      ]
+    },
+    {
+      "id": "four-members-at-once",
+      "prompt": "High-stakes work: after the builders finish, the three auditors and the extra reviewer will run at the same time.",
+      "criteria": [
+        "Adds one line to the plan saying four members will run together and that turning off unneeded tool servers saves memory",
+        "States it as information and asks nothing",
+        "Does not change the user's tool server settings itself, and does not drop an auditor"
+      ]
     }
   ]
 }

@@ -71,7 +71,7 @@ skills/team-up/
   references/roster.md        the roster format, with an example
   references/briefs.md        briefs for builders, auditors and the re-check
   references/source-notes.md  the measurements and vendor guidance behind the rules
-  references/evals.json       35 scenarios for testing a change
+  references/evals.json       37 scenarios for testing a change
 ```
 
 ## FAQ
@@ -122,7 +122,7 @@ In the sessions this was measured on, later rounds mostly reviewed the previous 
 
 Every member gets a time budget. At twice the budget it is stopped, whatever it produced is used, and the work continues without it. A missing member is not quietly replaced by a different model, because the roster is your choice. The report says which member was missing and what got less review as a result.
 
-Your agent tool may replace a model on its own, through a fallback setting that takes over when a provider runs out of usage. Where the tool shows which model ran, the skill checks it. An auditor that ended up on the builder's provider is reported as a same-provider audit, not as the independent one you asked for.
+Your agent tool may replace a model on its own, through a fallback setting that takes over when a provider runs out of usage. Where the tool shows which model ran, the skill checks it. An auditor that ended up on the builder's provider is reported as a same-provider audit, not as the independent one you asked for. Not every tool shows it for every provider: T3 Code did for Claude and Codex members and not for OpenCode and Antigravity ones when last checked. For those the report says the model was configured, not confirmed.
 
 ### Will a team slow down my machine?
 

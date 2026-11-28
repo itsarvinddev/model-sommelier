@@ -24,7 +24,8 @@ Signs: a tool that starts a child task on a named provider and model, and a tool
 - Read-only is an instruction to the auditor, not something the harness is sure to enforce. Check that the checkout is unchanged after the audit (the version-control status is enough).
 - A separate checkout starts from the last commit. If the starting point is not committed, see "When the starting point is not committed" in SKILL.md.
 - Model settings go in the child's options, using the option names the listing shows for that model.
-- Check the model a child ran on when it reports (in T3 Code, `t3_thread_configure` with the child's thread id reads its provider and model). T3 Code has a fallback model setting, "used for new threads when the default model's provider is out of usage"; it is off unless the user set one. Whether it can replace a model you named for a child was not tested, so check instead of assuming. SKILL.md says what a swapped member counts as.
+- Check the model a child ran on when it reports. In T3 Code, `t3_thread_read` on the child's thread lists its runs, each with `model` (what was asked for) and `executedModel` (what ran). `executedModel` was filled in for Claude and Codex members and empty for OpenCode and Antigravity members when last checked. `t3_thread_configure` shows only the configured model, so it cannot reveal a swap. Where `executedModel` is empty, you have confirmed the configuration and nothing more: say so in one line of the report, and do not call that member's model verified.
+- T3 Code has a fallback model setting, "used for new threads when the default model's provider is out of usage"; it is off unless the user set one. Whether it can replace a model you named for a child was not tested, so check instead of assuming. SKILL.md says what a swapped member counts as.
 - A builder that stops with a question is continued, not replaced (in T3 Code, `t3_pending_request` for a pending question, `t3_thread_send` to continue a stopped child).
 - Cancel a child you no longer need (in T3 Code, `task_cancel`).
 - Members on your own provider with no special needs can use your native subagent tool.
@@ -118,4 +119,4 @@ Every member is a whole agent session on the user's machine. In most harnesses e
 
 - The cap of three builders at a time already bounds this, and the audit set starts after the builders have finished. Stop each member as soon as its work is in.
 - Signs of a machine out of memory: members that fail to start or die without output, commands that time out, a session that crawls. Run fewer members at a time before you conclude a member is missing; do not drop an audit to save memory.
-- With the plan for a large team, suggest once that the user turns off the tool servers the task does not need. That is their setting to change, not yours.
+- When more than three members will run at the same time (the audit set with an extra reviewer is four), add one line to the plan: how many will run together, and that turning off the tool servers the task does not need saves memory. It is information, not a question, and the setting is the user's to change, not yours.
