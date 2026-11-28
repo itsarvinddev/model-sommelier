@@ -68,6 +68,7 @@ One end-to-end run in T3 Code, on a small test project whose tests bind a fixed 
 
 - Held: every builder, auditor and the re-check got its own port and data file, and the shared data file was untouched; every brief told its member to start no agents; the real-user-input focus found a search fault with non-English letters; one audit round and one re-check; each finding was reproduced with a failing test before it was fixed.
 - Corrected afterwards: the note on checking a member's model first pointed at a tool that returns the configured model. The executed model is in the thread's run list, and only for some providers. The machine-load note said "a large team" and did not fire with four members running; it now names a number.
+- Tested afterwards with six one-line probes (two OpenCode models, two Antigravity models, and a Codex and a Claude model as controls): T3 Code filled in the executed model for Codex and Claude and left it empty for all four others. OpenCode's session database and Antigravity's transcript each record the model per response, and both matched what was asked for, on the probes and on the run's two auditors from those providers. No real swap was observed, so that those records would show one is expected, not proven.
 - Not covered by the run: a supervised member, a real fallback swap, a machine short of memory, `/goal` and side questions.
 
 ## Skill format
