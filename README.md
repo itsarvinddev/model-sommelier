@@ -67,6 +67,43 @@ skills/model-sommelier/
 
 An agent reads SKILL.md and then only the file for each provider whose models it will use, normally just the one it runs on. To add a provider, follow [adding-a-provider.md](skills/model-sommelier/references/adding-a-provider.md).
 
+## FAQ
+
+### How do I know the cheapest model is good enough for a task?
+
+Three things keep it honest:
+
+1. The light model never writes code or makes judgment calls. It only gets work where a mistake is easy to spot: finding files, extracting explicit facts, tagging, parsing logs. Scoped changes and review go to the standard tier, and everyday engineering, hard debugging and computer use go to the strong one.
+2. Every assignment carries an acceptance check, such as a test, a build, or the exact thing to return. The coordinating agent inspects that evidence instead of trusting the answer.
+3. A weak result is escalated, as the next answer describes.
+
+This is routing by each vendor's own guidance, not a measured quality guarantee. See [Limits](#limits).
+
+### What happens when a cheaper model gets stuck halfway through a task?
+
+The coordinating agent works out why before changing anything:
+
+- Missing facts, a broken tool or a weak check: fix that first. A stronger model does not help with a service that is down.
+- The worker skipped steps or stopped early: raise its effort one level on the same model.
+- The worker made a serious attempt and still got it wrong: move to the next model up, at a lower effort than the one that failed.
+
+It allows one diagnosed retry or escalation of the same failing piece, then reassesses the approach instead of cycling through settings. For small leftovers the main session may simply finish the work itself.
+
+### Does the next model get the partial work?
+
+Yes. A worker that cannot finish reports `partial` or `blocked` along with the files it changed, the checks it actually ran and what remains, and its edits stay in the checkout. The next worker starts from that short handoff plus the files.
+
+It does not inherit the first worker's conversation. That is deliberate: copying a long history into a new worker costs tokens and carries over reasoning that already failed.
+
+### Does it pick the model for me, or do I set the rules?
+
+It picks for the workers, from the routing table in [SKILL.md](skills/model-sommelier/SKILL.md), and your rules win:
+
+- Anything you ask for explicitly is kept, including a named model, an effort level, or "no workers".
+- Your main model and effort are never switched. At most the skill recommends a change for you to make.
+- Where another policy fixes a worker's model, such as a team roster, that choice stands.
+- The routing table and the per-provider tier maps are plain Markdown, so you can edit them.
+
 ## Limits
 
 - The routing rules are judgement distilled from each vendor's published guidance. The bundled routing scenarios are for testing a change to the rules; during review, an OpenAI model and a Gemini model each worked through their own provider's scenarios as they stood at the time. Nothing here has been benchmarked for savings on your workload.
