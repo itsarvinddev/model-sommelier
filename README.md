@@ -69,6 +69,18 @@ An agent reads SKILL.md and then only the file for each provider whose models it
 
 ## FAQ
 
+### Doesn't the agent already pick the right model by itself? And can't I just write these rules myself?
+
+Mostly it does not pick. In Claude Code, Codex, Gemini CLI and Antigravity, a worker inherits the main session's model unless something says otherwise. On a top-tier main model, the worker that searches a folder runs on that same model. The exceptions are a few built-in agents that pin their own model, Gemini CLI's Auto mode and Antigravity's Orchestrator, and the skill leaves those as you set them.
+
+And yes, you can write the rules yourself. That is what this skill is: those rules, already written for three providers and checked against each runtime. The rules were the easy part. The slow part was the behaviour each tool does not document, for example:
+
+- Codex ignores a model or effort override unless the worker starts without the parent's history.
+- Gemini CLI skips agent files that are symbolic links.
+- In Antigravity, a `model` set in an agent file silently overrides the tier passed on the call.
+
+The skill is not smarter than rules you would write. It saves you writing and testing them.
+
 ### How do I know the cheapest model is good enough for a task?
 
 Three things keep it honest:
