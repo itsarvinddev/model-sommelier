@@ -12,13 +12,33 @@ It does three things:
 
 Your main model, your effort setting and anything you asked for explicitly are left alone. The skill cannot bypass plan limits and does not promise a saving; it removes work that did not need doing.
 
+## Two skills in this repository
+
+| Skill | What it decides | Guide |
+| --- | --- | --- |
+| `model-sommelier` | Which model and effort a worker gets, within one provider | This page |
+| `team-up` | Which provider plays which role: who builds, who audits | [docs/team-up.md](docs/team-up.md) |
+
+They work together and each works alone. team-up runs a task as a mixed team of models with one go-ahead up front and a fixed length; when model-sommelier is installed, team-up uses it to pick the model for any member its roster leaves open.
+
+![What was measured in real team sessions, and the rule team-up now applies for each](assets/team-up-card.png)
+
 ## Install
+
+One command installs both skills:
 
 ```sh
 npx skills add itsarvinddev/model-sommelier
 ```
 
-The [skills CLI](https://www.skills.sh/docs) installs the skill for the agents it finds on your machine. Then invoke it by name (`/model-sommelier` in Claude Code and Antigravity, `$model-sommelier` in Codex, or name it in your prompt in Gemini CLI) or let the agent pick it up when a task calls for it. To use it on all substantial work, add one line to your `CLAUDE.md`, `AGENTS.md` or `GEMINI.md`:
+To install only one, name it:
+
+```sh
+npx skills add itsarvinddev/model-sommelier --skill model-sommelier
+npx skills add itsarvinddev/model-sommelier --skill team-up
+```
+
+The [skills CLI](https://www.skills.sh/docs) installs for the agents it finds on your machine. The rest of this page is about model-sommelier. Then invoke it by name (`/model-sommelier` in Claude Code and Antigravity, `$model-sommelier` in Codex, or name it in your prompt in Gemini CLI) or let the agent pick it up when a task calls for it. To use it on all substantial work, add one line to your `CLAUDE.md`, `AGENTS.md` or `GEMINI.md`:
 
 ```md
 At the start of substantial coding, debugging, review or research work in the main session, load the model-sommelier skill and follow its routing. Never load it inside a subagent.
@@ -63,6 +83,8 @@ skills/model-sommelier/
   references/routing-evals.json 68 routing scenarios for testing a change
   assets/agents/<runtime>/      worker profiles
   scripts/register.py           profile registration and bundle validation
+skills/team-up/                 the second skill; see docs/team-up.md
+docs/team-up.md                 team-up's guide and FAQ
 ```
 
 An agent reads SKILL.md and then only the file for each provider whose models it will use, normally just the one it runs on. To add a provider, follow [adding-a-provider.md](skills/model-sommelier/references/adding-a-provider.md).

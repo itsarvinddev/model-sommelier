@@ -1,0 +1,52 @@
+# Source notes
+
+Where the rules in this skill come from. Two kinds of evidence: measurements from real sessions run under an earlier version of the skill, and the vendors' own guidance. Read 2026-11-28. The two budgets (one audit round and one re-check; two full check runs) are this skill's own choices, made from the measurements. No vendor page gives a number for review rounds.
+
+## What the sessions showed
+
+Five long sessions were read end to end: four product sessions, and the session that published the companion skill, model-sommelier. Counts are estimates made from the transcripts.
+
+| Session | Length | What took the time |
+| --- | --- | --- |
+| Backend hardening | 291 turns over ten days | About 190 turns were wake-ups after a worker or job finished. Around 35 to 40 of roughly 90 user messages were a bare "yes", "go ahead" or "continue". Review loops ran 7, 6 and 5 rounds on three pieces of work. Every deploy was gated again after the kind of step had been approved. |
+| Integration and billing | 19 turns | Few questions. Two turns ended asking for a go-ahead to commit locally. The full test suite ran at least six times. |
+| Dependency update, first run | 57 turns over 14 hours | 40 turns were wake-ups. About six audit rounds. One auditor stalled for 5.6 hours and the user noticed, not the coordinator. The plan promised "each step gets its own yes", and asked questions the request had already answered ("update all"). |
+| Dependency update, second run | 48 turns over 14 hours | About four audit rounds and thirteen audit runs. Rounds three and four reviewed fixes made in the round before, and found regressions those fixes had caused. One auditor stalled for 5.5 hours. Problems that predated the change were adopted into the task. |
+| Publishing a skill | three audit rounds, eight audits | The first round found the defects that mattered. The second paid for itself only where it ran the work for real. The third found wording. |
+
+Patterns across them:
+
+1. **Approval per step.** Outward steps were asked about one at a time, and asked about again after a general go-ahead. Local, reversible steps (a commit, a branch) were sometimes gated too.
+2. **Review of the review.** Each fix triggered a new round. Later rounds mostly examined the previous round's fixes, and the same code was revised up to four times. Findings shrank to rare paths and to problems that were there before.
+3. **No deadline on members.** A coordinator that waits only for completion events never wakes when a member hangs.
+4. **Growth.** Adjacent and older problems were taken into the task, and the full check was re-run after small fixes.
+5. **Questions with an obvious answer**, decision menus, and offers ("say yes and I'll do it") that each cost a round trip.
+
+The rules these produced: the mandate (ask once), "decide, do not ask", the audit budget, the check budget, time budgets with one wake-up, and the finish line with a follow-up list.
+
+## Vendor guidance
+
+Anthropic:
+
+- [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices). The split this skill's mandate uses: take "local, reversible actions like editing files or running tests", and ask before actions that are "hard to reverse, affect shared systems, or could be destructive", with pushing, commenting, sending messages and changing shared infrastructure as examples. Also: "Only make changes that are directly requested or clearly necessary", and choose an approach and commit to it unless new information contradicts it.
+- [Prompting Claude Fable 5.2](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2). A vague approval list made the model hold back about half of routine requests, so name the routine steps that need no approval. An instruction containing "never" is treated as absolute, so state the wanted behaviour and its reason. Its "Finish the whole task" section is the basis for not ending a turn with an offer while work remains.
+- [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents). Agents pause "at checkpoints or when encountering blockers"; stopping conditions such as a maximum number of iterations keep control; an evaluator loop fits when there are clear criteria and refinement adds measurable value; start with the simplest thing that works.
+- [How we built our multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system). Agents misjudge effort, so scaling rules belong in the instructions; a brief needs an objective, an output format, guidance on tools and clear boundaries; multi-agent runs use about fifteen times the tokens of a chat; most coding work has fewer truly parallel parts than research; a lead that waits for all workers can be blocked by one slow one.
+- [Claude Code agent teams](https://code.claude.com/docs/en/agent-teams). Three to five teammates for most work; each owns different files; "Pre-approve common operations in your permission settings before spawning teammates to reduce interruptions"; a team left unattended too long wastes effort; a teammate that stops on an error is given instructions or replaced.
+- [Claude Code subagents](https://code.claude.com/docs/en/sub-agents). Subagents cannot ask the user; a grant that lasts the session applies to the whole session; a worker cut off by its turn limit returns partial output.
+
+OpenAI:
+
+- [A practical guide to building agents](https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/). Two triggers for handing control to a person: a failure threshold ("Set limits on agent retries or actions") and high-risk actions that are "sensitive, irreversible, or have high stakes". Rate each tool low, medium or high by write access, reversibility and financial impact. Exit conditions include a maximum number of turns. Get the most from a single agent before adding more.
+- [Guardrails and human review](https://developers.openai.com/api/docs/guides/agents/guardrails-approvals) and the [Agents SDK human-in-the-loop page](https://openai.github.io/openai-agents-python/human_in_the_loop). Pause before side effects; an approval can be for one call or can persist for later calls to the same tool; a persistent approval for a shell tool can reach further than intended, which is why the mandate stops again when the action differs from what was approved.
+- [Codex subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents.md). Subagents inherit the parent's sandbox and approval settings; the parent waits for all requested agents and answers once; subagent work uses more tokens than a single agent; be careful with parallel work that writes.
+
+Google:
+
+- [Antigravity teamwork](https://antigravity.google/docs/teamwork). A scoping phase ends in one confirmation, after which the team runs "autonomously without needing step-by-step prompts"; acceptance criteria are fixed in that first phase; workers do not edit the same file at once. This is the closest published design to the mandate and the finish line.
+- [Antigravity permissions](https://antigravity.google/docs/permissions). Allow, ask and deny lists, with a mode in which "safe, reversible commands run without prompting" while risky or irreversible ones still ask.
+- [Agent Development Kit, tool confirmation](https://adk.dev/tools-custom/confirmation/). Confirmation can be decided per call from the arguments, for example only above an amount.
+
+Skill format:
+
+- [Agent Skills best practices](https://agentskills.io/skill-creation/best-practices) and [Claude skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices): a third-person description that says what the skill does and when to use it, a short SKILL.md with detail in reference files linked directly from it, and testing with every model that will use it.
