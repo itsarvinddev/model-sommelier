@@ -32,6 +32,8 @@ Three or four paragraphs is normal.
 - **Limits.** Files it may touch, things it must not change, what the user
   has and has not approved, and the project rules that matter for this
   piece (the member may not have read the project's instruction files).
+  Also that the member does the work itself and starts no agents of its
+  own: many tools give a member the same delegation tools you have.
 - **A time budget.** How long the piece should take, and that the member
   hands back what it has, marked partial, when the time is spent. A member
   with no budget can run for hours on a detail.
@@ -62,8 +64,14 @@ Commands: read, search and edit freely inside your files, and run tests,
   not allowed, leave the resulting error in place and name it in your
   report. If any command prints something you did not expect, paste that
   output word for word in your report.
-Scope: do only this item. If you notice something else worth fixing, leave
-  it and list it under "Noticed, not changed" in your report.
+Shared machine: the machine's ports, local databases, caches and
+  containers are shared with other builders working right now, even where
+  your checkout is your own. For your tests use: <a port, a database name, or "the tests
+  need none of these">. Do not reset, migrate or empty a local database,
+  and do not stop a process or container you did not start.
+Scope: do only this item, and do it yourself: do not start other agents or
+  subagents. If you notice something else worth fixing, leave it and list
+  it under "Noticed, not changed" in your report.
 Time: about <N> minutes. If you are not done by then, stop and send back
   what you have, marked partial, with what remains.
 Stop and ask instead of guessing if: the task needs a product decision, a
@@ -120,7 +128,7 @@ Send back: what you changed and why, what you verified and how, anything
 ```text
 This is a correctness review of our own application code. It is read-only;
 do not change any file in the project. The one thing you write is your
-report.
+report. Do the review yourself; do not start other agents or subagents.
 Where: <path of the checkout to review> on branch <name>, changes since
   <base: the commit the work started from>.
 What the change is meant to do: <the intent, in two or three sentences>
@@ -155,7 +163,8 @@ findings.
 
 ```text
 This is a second look at fixes in our own application code. It is
-read-only; the one thing you write is your report.
+read-only; the one thing you write is your report. Do it yourself; do not
+start other agents or subagents.
 Where: <path of the checkout> on branch <name>. Review only these changes:
   <the fixes' commits or diff range>.
 For each fix. What was wrong: <the finding, in two sentences>. What the
@@ -181,8 +190,10 @@ Useful focuses to hand out, one per auditor (pick the ones this change
 makes risky, and combine two when there are fewer auditors): data that predates the change
 and odd stored shapes; two things happening at once, retries and partial
 failure; who is allowed to do what and what leaks; what happens on rollback
-and on the unhappy paths; whether the tests would actually fail if the code
-were wrong.
+and on the unhappy paths; the inputs a real user sends that a builder does
+not think to try (empty, very large, text outside plain English letters,
+the same action twice, a sign-in that expired halfway, a permission that
+is missing); whether the tests would actually fail if the code were wrong.
 
 ## Notes on wording
 

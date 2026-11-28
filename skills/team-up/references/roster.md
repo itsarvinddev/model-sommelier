@@ -11,6 +11,7 @@ Example last checked against a live model list: 2026-11-28.
 - Use each setting as written. Do not lower one to save cost or raise one on your own. The one exception is a value the session does not offer for that model: use the nearest lower value it does offer and say so in the report.
 - Roles and settings the user names in a request win for that task. Do not rewrite the roster to match unless they ask for the team itself to change.
 - "Usual time" is the member's time budget. SKILL.md treats twice this as the member's deadline.
+- A member runs in the session's permission mode. To have one member supervised, so that it pauses for the user's approval, write the mode next to its setting (in T3 Code, `runtimeMode: "approval-required"`). `harnesses.md` says what each mode costs in prompts; a member cannot be given a wider mode than the session's.
 
 ## Members
 
@@ -55,3 +56,4 @@ None approved. If a member is unavailable, say so and carry on with the rest (se
 ## Change log
 
 - 2026-11-28: example roster published with the skill.
+- 2026-11-29: added the note on a permission mode per member. No member changed.

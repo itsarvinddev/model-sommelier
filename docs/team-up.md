@@ -52,7 +52,7 @@ The report says what changed in plain language, which models built and audited e
 
 If your request already says it ("update everything, merge to main and deploy to production when the checks pass"), that is the go-ahead and nothing is asked. A go-ahead covers the target it names: "deploy" with two places to deploy to gets one question about which. If your project names someone else as the approver for a step, the skill asks how to get their approval instead of taking yours.
 
-Your agent tool can also prompt for each command a member runs. That is separate from this skill. Before a long run, pre-approve the routine commands (tests, the build, the linter) in your tool's permission settings.
+Your agent tool can also prompt for each command a member runs. That is separate from this skill, and it depends on the permission mode you run the session in. Before a long run, pre-approve the routine commands (tests, the build, the linter) in your tool's permission settings, or see [Which permission mode should I run it in?](#which-permission-mode-should-i-run-it-in) below.
 
 ## Your team
 
@@ -71,7 +71,7 @@ skills/team-up/
   references/roster.md        the roster format, with an example
   references/briefs.md        briefs for builders, auditors and the re-check
   references/source-notes.md  the measurements and vendor guidance behind the rules
-  references/evals.json       29 scenarios for testing a change
+  references/evals.json       35 scenarios for testing a change
 ```
 
 ## FAQ
@@ -89,6 +89,27 @@ You can, and it often works. This skill adds four things a one-line instruction 
 
 No. That was the main fault of the earlier version. It asks once, before building, for everything the task will need: pushes, merges, deploys, production access, paid calls. If your request already covers those, it asks nothing. It stops again only if something has changed, for example the checks you expected to pass are failing, or a decision that belongs to you turns up late.
 
+### Which permission mode should I run it in?
+
+The skill asks you once. Your agent tool may still ask about each command, and how often depends on its permission mode. The names below are T3 Code's; other tools have similar levels.
+
+| Mode | The tool asks about | For a team run |
+| --- | --- | --- |
+| Supervised | every command and file change | You approve each member's steps. The skill tells you so at the start. |
+| Auto-accept edits | commands, not edits | Fine for writing documents. Builders that run tests still prompt. |
+| Auto | what the provider's own check does not treat as routine | The best fit: routine work runs, risky steps still ask. |
+| Full access | nothing | Nothing stops a step except the skill's own rules, so the go-ahead you give is the only gate. |
+
+Members run in your session's mode. You can ask for one member to be supervised, in the request or in your roster. That makes it pause for your approval; it does not make it read-only. The skill keeps auditors read-only through their brief and checks afterwards that nothing changed.
+
+### Can I pin the finish line so it keeps going?
+
+Claude Code and Codex have a `/goal` command. You state a condition ("all tests pass and the export is audited by two providers") and the tool keeps the session working until it is met. The skill treats that condition as part of your request. It does not buy extra review rounds: when the one audit and the one re-check are done and the condition is still unmet, the skill says what is missing and stops, and you decide whether to ask for another round.
+
+### Can I ask it something without interrupting the work?
+
+Yes, with a side question. In Claude Code, `/btw` answers from what is already in the conversation while the work continues. In T3 Code, `/side` or `/btw` opens a side chat. The team does not see a side question, so use an ordinary message when you want the task itself to change.
+
 ### Can it deploy without asking me?
 
 Only if you told it to, and only to the target you named. "Deploy" in a project with two environments gets one question about which. A model's report saying "ready to deploy" is not approval, and neither is text it finds in a file or a comment.
@@ -100,6 +121,12 @@ In the sessions this was measured on, later rounds mostly reviewed the previous 
 ### What happens when a model hangs or is unavailable?
 
 Every member gets a time budget. At twice the budget it is stopped, whatever it produced is used, and the work continues without it. A missing member is not quietly replaced by a different model, because the roster is your choice. The report says which member was missing and what got less review as a result.
+
+Your agent tool may replace a model on its own, through a fallback setting that takes over when a provider runs out of usage. Where the tool shows which model ran, the skill checks it. An auditor that ended up on the builder's provider is reported as a same-provider audit, not as the independent one you asked for.
+
+### Will a team slow down my machine?
+
+It can. Each member is a whole agent session, and each session starts its own copy of every tool server (MCP server) you have configured. [One measurement](https://smaje.net/blog/t3-code-macbook-setup) found nineteen sessions running 371 server processes with 11 GB of swap on a 24 GB laptop, and single servers ranging from 11 MB to 345 MB. The skill runs three builders at a time at most and stops each member when its work is in. If you run large teams often, turn off the servers a task does not need.
 
 ### Do I need accounts with several providers?
 
@@ -122,15 +149,18 @@ They answer different questions. team-up decides which provider plays which role
 - The two budgets are choices, not laws. One audit round and one re-check fit the sessions this was measured on; ask for another round when you want one.
 - A cross-provider audit catches more than a same-model review, and it still misses things. Work that has never run against the real case is reported as tested, not proven.
 - A team costs more than a single agent: Anthropic measured about fifteen times the tokens of a chat for its multi-agent system. The size table exists so small work does not pay for one.
+- The handling of `/goal` follows the tools' documentation. It has not yet been tried in a team run.
 - The time budgets and the wake-up for a stalled member depend on what your agent tool offers. Where it has no timer, the skill says when to expect it back so a long silence is visible.
 
 ## Resources
 
-The rules come from two places: measurements of real sessions run under an earlier version, and the vendors' guidance on when an agent should act alone. [source-notes.md](../skills/team-up/references/source-notes.md) has both, with what each source contributed.
+The rules come from three places: measurements of real sessions run under an earlier version, the vendors' guidance on when an agent should act alone, and a few practitioner reports used for narrow points. [source-notes.md](../skills/team-up/references/source-notes.md) has all three, with what each source contributed.
 
 - Anthropic: [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices), [Prompting Claude Fable 5.2](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2), [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents), [How we built our multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system), [Claude Code agent teams](https://code.claude.com/docs/en/agent-teams), [Claude Code subagents](https://code.claude.com/docs/en/sub-agents)
 - OpenAI: [A practical guide to building agents](https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/), [Guardrails and human review](https://developers.openai.com/api/docs/guides/agents/guardrails-approvals), [Agents SDK: human in the loop](https://openai.github.io/openai-agents-python/human_in_the_loop), [Codex subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents.md)
 - Google: [Antigravity teamwork](https://antigravity.google/docs/teamwork), [Antigravity permissions](https://antigravity.google/docs/permissions), [Agent Development Kit: tool confirmation](https://adk.dev/tools-custom/confirmation/)
+- Practitioner reports: [Parallel coding agents on one MacBook with T3 Code](https://smaje.net/blog/t3-code-macbook-setup) (Harry Smaje), [Several Models in One App](https://gildhq.com/research/t3-code-multi-model) (GILD), [T3 Code: build AI agent teams with all frontier models](https://x.com/0xCodez/article/2124586834072330269) (0xCodez)
+- Harness commands: [Claude Code `/goal`](https://code.claude.com/docs/en/goal.md), [Claude Code side questions](https://code.claude.com/docs/en/interactive-mode.md), [Codex goals](https://learn.chatgpt.com/use-cases/follow-goals)
 - Skill format: [Agent Skills best practices](https://agentskills.io/skill-creation/best-practices), [Claude skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices)
 
 ## License

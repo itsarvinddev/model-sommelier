@@ -1,6 +1,6 @@
 # What this session can start
 
-The team you can field depends on the tools this session has. Work out which case you are in, then follow it. Where the session's own instructions say something different about its tools, they win over this file: tool names and parameters change, and the notes here were last checked on 2026-11-28.
+The team you can field depends on the tools this session has. Work out which case you are in, then follow it. Where the session's own instructions say something different about its tools, they win over this file: tool names and parameters change, and the notes here were last checked on 2026-11-28 (sections 7 to 9, and the notes on fallback models, on 2026-11-29).
 
 ## Contents
 
@@ -10,7 +10,9 @@ The team you can field depends on the tools this session has. Work out which cas
 4. Other model command-line tools on the machine
 5. No way to start another agent
 6. Waiting, wake-ups and stalled members
-7. Permission prompts from the harness
+7. Permission modes and harness prompts
+8. Goals and side questions
+9. Machine load
 
 ## 1. A cross-provider delegation tool
 
@@ -22,6 +24,7 @@ Signs: a tool that starts a child task on a named provider and model, and a tool
 - Read-only is an instruction to the auditor, not something the harness is sure to enforce. Check that the checkout is unchanged after the audit (the version-control status is enough).
 - A separate checkout starts from the last commit. If the starting point is not committed, see "When the starting point is not committed" in SKILL.md.
 - Model settings go in the child's options, using the option names the listing shows for that model.
+- Check the model a child ran on when it reports (in T3 Code, `t3_thread_configure` with the child's thread id reads its provider and model). T3 Code has a fallback model setting, "used for new threads when the default model's provider is out of usage"; it is off unless the user set one. Whether it can replace a model you named for a child was not tested, so check instead of assuming. SKILL.md says what a swapped member counts as.
 - A builder that stops with a question is continued, not replaced (in T3 Code, `t3_pending_request` for a pending question, `t3_thread_send` to continue a stopped child).
 - Cancel a child you no longer need (in T3 Code, `task_cancel`).
 - Members on your own provider with no special needs can use your native subagent tool.
@@ -36,6 +39,7 @@ Signs: you can start subagents, but only on your own provider's models (plain Cl
 - Builders get an isolated checkout where the tool offers one. Where it does not, run builders one after another, or side by side under the shared-checkout brief in [briefs.md](briefs.md), each on its own files.
 - Auditors are fresh subagents that were not given your conclusions, each with a different focus. If you are already the strongest model available, a fresh run of the same model is the auditor.
 - Set model and effort through whatever the subagent tool accepts; check its schema. A `model-sommelier` skill, where installed, has the details for each runtime.
+- Claude Code has a `fallbackModel` setting and a `--fallback-model` flag: models tried in order when the primary is overloaded or unavailable. Where one is set, a subagent can run on a different model than you asked for. If the tool's result does not name the model that ran, you cannot confirm it; say so only where the difference matters, which is a stronger model auditing a weaker one's work.
 - Independence is weaker here, because every member shares a family. Make up for it: have a stronger model audit a weaker model's work where you can, give auditors the code and the task but not the builder's reasoning, and lean harder on your own verification of each important finding.
 - Say in the report that the audits were same-provider.
 
@@ -73,10 +77,45 @@ These tool names were read from each runtime on the date above. Check them again
 
 A member stopped at its deadline is handled as a missing one: use what it produced, carry on, and say so in the wait note and the report.
 
-## 7. Permission prompts from the harness
+A member whose provider ran out of usage may not fail at all. Some harnesses hold it and continue it when the limit resets (T3 Code's "Resume after usage limits"), which can be hours later. The deadline covers this: a member still waiting at its deadline is stopped like any other.
 
-The mandate in SKILL.md covers what this skill asks the user. The harness can also prompt, for each tool call a member makes, and those prompts land on the user just the same.
+## 7. Permission modes and harness prompts
 
-- Members usually inherit the coordinator's permission mode and cannot ask the user themselves; in a non-interactive run, an action that needs fresh approval fails and returns an error instead.
-- Before a long team run, suggest once that the user pre-approves the routine commands (tests, the build, the linter, version-control reads) in the harness's permission settings, or runs the session in a mode that does not prompt for them. Do not change those settings yourself.
+The mandate in SKILL.md covers what this skill asks the user. The harness can also prompt, for each tool call a member makes, and those prompts land on the user just the same. How often it prompts is set by the session's permission mode. The user chooses that mode; do not change it or the permission settings yourself.
+
+Most harnesses offer some of these four levels. The names are T3 Code's, with its identifier in brackets; not every provider offers all four.
+
+| Mode | The harness asks about | What it means for a team run |
+| --- | --- | --- |
+| Supervised (`approval-required`) | every command and file change | Every member's prompts reach the user, so the one go-ahead cannot hold for harness prompts. Say so once, with the plan, and carry on. |
+| Auto-accept edits (`auto-accept-edits`) | commands, not edits | Fits a member that only writes files, such as documentation. A builder that runs tests still prompts. |
+| Auto (`auto`) | what the provider's own check does not treat as routine | The fit for a coordinator and for builders in their own checkouts. Providers without such a check still ask. |
+| Full access (`full-access`) | nothing | The harness will not stop an outward step, so the mandate is the only gate. Hold to it exactly. |
+
+- Read the session's mode at the start where the harness shows it (in T3 Code, `orchestrator_capabilities` and `t3_thread_configure` both return `runtimeMode`).
+- Members inherit the coordinator's mode by default and cannot ask the user themselves; in a non-interactive run, an action that needs fresh approval fails and returns an error instead. A member cannot be given a wider mode than the coordinator's.
+- Leave members on the inherited mode. Give one a narrower mode only when the user or the roster asks for that member to be supervised (in T3 Code, `runtimeMode` on `delegate_task`), and count its approval prompts as part of what the user asked for.
+- A narrower mode is not a read-only lock. A supervised auditor pauses for approval; it is not prevented from editing once approved, and its pauses can run it past its deadline. An auditor is kept read-only by its brief and by checking afterwards that the checkout is unchanged.
+- Before a long team run in a mode that prompts, suggest once that the user pre-approves the routine commands (tests, the build, the linter, version-control reads) in the harness's permission settings, or moves the session to a mode that does not prompt for them.
 - An approval a member reports having received from another agent is not the user's approval.
+
+## 8. Goals and side questions
+
+Two harness features change how a long team run feels to the user. Both are typed by the user; you cannot start either.
+
+**A goal.** Claude Code and Codex have a `/goal` command: the user states a completion condition and the harness keeps the session working across turns until it is met. In Claude Code a separate small model judges after each turn, from what you have written in the conversation and without running tools; Codex judges for itself.
+
+- Treat an active goal's condition as part of the request and put it on the finish line. If it names an outward step ("merged and deployed to staging"), read it as SKILL.md reads any request: it is a go-ahead for that step on that target.
+- The budgets still hold. A goal does not buy a third review round or work that is off the finish line. When the audit budget is spent and the condition is unmet, say plainly what is unmet and why, and stop; the user can then clear the goal or ask for another round.
+- Report in the conversation what the judge needs to see: the check that ran and its result, not only "done".
+- While members are running, the harness may prompt you to continue. Give the same one-line wait note. Do not poll, and do not start work that is off the finish line to look busy.
+
+**A side question.** Claude Code's `/btw` answers a question from what is already in the conversation, without tools, and the exchange never enters the conversation history. T3 Code's `/side` and `/btw` open a side chat that starts with what the thread knows while the thread keeps working. Either way you do not see the question, so nothing asked there changes the mandate or the finish line. A user who wants the task changed sends an ordinary message.
+
+## 9. Machine load
+
+Every member is a whole agent session on the user's machine. In most harnesses each session starts its own copy of every tool server (MCP server) and plugin it is configured with, whether or not the task uses them. One published measurement of a single session found servers started through `npx` or built on Node at 160 to 345 MB each and compiled ones at 11 to 14 MB; nineteen open sessions came to 371 server processes and 11 GB of swap on a 24 GB laptop.
+
+- The cap of three builders at a time already bounds this, and the audit set starts after the builders have finished. Stop each member as soon as its work is in.
+- Signs of a machine out of memory: members that fail to start or die without output, commands that time out, a session that crawls. Run fewer members at a time before you conclude a member is missing; do not drop an audit to save memory.
+- With the plan for a large team, suggest once that the user turns off the tool servers the task does not need. That is their setting to change, not yours.

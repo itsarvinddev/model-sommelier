@@ -1,6 +1,6 @@
 # Source notes
 
-Where the rules in this skill come from. Two kinds of evidence: measurements from real sessions run under an earlier version of the skill, and the vendors' own guidance. Read 2026-11-28. The two budgets (one audit round and one re-check; two full check runs) are this skill's own choices, made from the measurements. No vendor page gives a number for review rounds.
+Where the rules in this skill come from. Three kinds of evidence: measurements from real sessions run under an earlier version of the skill, the vendors' own guidance, and a few practitioner reports. Read 2026-11-28; the practitioner reports and the harness facts at the end on 2026-11-29. The two budgets (one audit round and one re-check; two full check runs) are this skill's own choices, made from the measurements. No vendor page gives a number for review rounds.
 
 ## What the sessions showed
 
@@ -47,6 +47,21 @@ Google:
 - [Antigravity permissions](https://antigravity.google/docs/permissions). Allow, ask and deny lists, with a mode in which "safe, reversible commands run without prompting" while risky or irreversible ones still ask.
 - [Agent Development Kit, tool confirmation](https://adk.dev/tools-custom/confirmation/). Confirmation can be decided per call from the arguments, for example only above an amount.
 
-Skill format:
+## Practitioner reports
+
+Individual people's write-ups, not vendor guidance. Each describes one setup, and none was reproduced here. They are used for narrow, checkable points only.
+
+- Harry Smaje, [Parallel coding agents on one MacBook with T3 Code](https://smaje.net/blog/t3-code-macbook-setup) (31 Oct 2026, updated 5 Nov). Nineteen Claude sessions on a 24 GB laptop came to 371 tool-server processes and 11 GB of swap; servers started through `npx` weighed 161 to 345 MB each and compiled ones 11 to 14 MB; removing eight servers took about 870 MB off each new session. Source of the machine-load section in `harnesses.md`. Also: nothing enforces a reviewer's read-only instruction, so it stays in the brief.
+- GILD, [Several Models in One App](https://gildhq.com/research/t3-code-multi-model) (undated; its method cites readings from 1 Nov 2026). One model's check rejected 417 of 1,287 page additions written by another provider's builders, and the check ran in both directions. The additions are sourced research pages, not code, and the post does not say how many rejections were right, so this supports cross-provider review only loosely. It also states that a delegated child sees only its task prompt.
+- 0xCodez, [T3 Code: build AI agent teams with all frontier models](https://x.com/0xCodez/article/2124586834072330269) (23 Nov 2026). A setup guide that collects the two reports above with others. It prompted five additions: builders share ports and local databases even in separate checkouts; members start no agents of their own; an audit focus on the inputs a real user sends; the machine-load note; and the notes on permission modes, goals and side questions. Three of its rules were not adopted because they work against the two promises: an approval of the plan on every task, three review rounds, and a reviewer run in a supervised mode. Some of its screenshots and price cards are recreations, by its own labels.
+
+## Harness facts checked for the 2026-11-29 additions
+
+- T3 Code, read from the running session's tools and the app's own settings text: four permission modes (`approval-required`, `auto-accept-edits`, `auto`, `full-access`); a child's mode cannot exceed the coordinator's, and a narrower mode pauses for approval without making the child read-only; a fallback model "used for new threads when the default model's provider is out of usage", off by default; "Resume after usage limits"; `/side` and `/btw` side chats. Whether the fallback model can replace a model named for a delegated child was not tested.
+- Claude Code: [`/goal`](https://code.claude.com/docs/en/goal.md) sets a completion condition, and a small model checks it after each turn without calling tools; [`/btw`](https://code.claude.com/docs/en/interactive-mode.md) answers from the conversation, with no tool access, and the exchange never enters the history. The `fallbackModel` setting is described in Claude Code's settings schema.
+- Codex: [`/goal`](https://learn.chatgpt.com/use-cases/follow-goals) keeps the session working toward one objective, and the model itself decides when it is reached.
+- Not yet tried: a team run with a goal active. The rules for it in `harnesses.md` follow from the documentation, not from a run.
+
+## Skill format
 
 - [Agent Skills best practices](https://agentskills.io/skill-creation/best-practices) and [Claude skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices): a third-person description that says what the skill does and when to use it, a short SKILL.md with detail in reference files linked directly from it, and testing with every model that will use it.

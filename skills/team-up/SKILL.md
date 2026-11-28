@@ -23,7 +23,7 @@ Three things outrank the promises: the project's own rules, the stop list under 
 ## Start
 
 1. **Read the project's own rules** (AGENTS.md, CLAUDE.md, README, memory notes): its commands, its checks, its commit and deploy rules, what must not be touched, who approves what.
-2. **Find out what this session can start.** Read [references/harnesses.md](references/harnesses.md) and identify your case. The team you can field depends on the tools you have.
+2. **Find out what this session can start.** Read [references/harnesses.md](references/harnesses.md) and identify your case. The team you can field depends on the tools you have. The same file says how the session's permission mode changes what the harness will prompt the user for.
 3. **Find the roster.** Use the first that exists: `.team-up/roster.md` in the project, `~/.team-up/roster.md`, then the bundled [references/roster.md](references/roster.md). It is the user's choice of models and settings: use them as written, and let anything the user names in the request win for that task.
 4. **If a `model-sommelier` skill is installed, load it** in the main session and let it choose the model and effort for members the roster leaves open. Settings the roster fixes stand as written.
 
@@ -31,7 +31,7 @@ Keep the session's own model and effort as the user set them.
 
 ## Size the team to the task
 
-Several models at once spend money and time in a burst, and a multi-agent run uses many times the tokens of a single agent. Use the smallest team that makes the result trustworthy, and say in one sentence which size you chose and why. If the user names a size, use theirs.
+Several models at once spend money and time in a burst, and a multi-agent run uses many times the tokens of a single agent. Each member is also a whole agent session on the user's machine, with its own copy of every tool server that session loads. Use the smallest team that makes the result trustworthy, and say in one sentence which size you chose and why. If the user names a size, use theirs.
 
 | The work | Team |
 | --- | --- |
@@ -96,12 +96,14 @@ A question earns its place only when the answer changes what gets built and a wr
 - **Auditors.** Read-only. Each is a fresh run that has not seen the other reports or your opinion of the work, and each gets a different focus. At least one comes from a different provider than the builder; that is where the independence comes from.
 - **Scouts.** Cheap, fast members for reading, searching and log parsing when that would otherwise fill your own context.
 
+Every member does its own work and starts no agents of its own. A second layer of delegation multiplies the cost and puts work where you cannot read it.
+
 ## The loop
 
 1. **Plan and settle the mandate.** Split the work into items with separate files. Write the finish line: what will be true when the task is done, in terms someone could check. Send the mandate message if one is needed. Wait for the answer before building when the work is in the last row of the table, or when the message asks something the build depends on. Otherwise build while you wait, and take no step from the second kind until it is answered.
 2. **Measure before you design**, when the task concerns existing data or users. Count the real thing, read-only: how many rows, users or records, and of which kinds, and check that you counted every kind and not only the first you thought of. An approach chosen before the count is a guess. Reading production needs the mandate's go-ahead unless the project's rules for agents already allow it; prefer an export or a replica, and delete local copies afterwards.
 3. **Lay the shared base first.** When items lean on common parts (shared types, a registry, the one function every builder calls), build those yourself, run the tests that cover them, and freeze them. Tell builders those files are read-only and that a change they need goes in their report.
-4. **Build.** Brief each builder from [references/briefs.md](references/briefs.md). When a builder stops with a question, answer it and continue that same builder. Builders make no paid or live outside calls; capture real responses yourself, replace anything private in them with made-up values, and hand them over as files. Before allowing a builder any command beyond tests, the type check and the formatter, read what it touches outside the checkout: a command that sounds local ("codegen", "sync") can upload unaudited code to a live environment.
+4. **Build.** Brief each builder from [references/briefs.md](references/briefs.md). A separate checkout isolates files and nothing else: builders still share the machine's ports, local databases, caches and containers. Where an item's tests need one of those, give each builder its own in the brief (a port, a database name), or run those tests yourself on one builder's work at a time. When a builder stops with a question, answer it and continue that same builder. Builders make no paid or live outside calls; capture real responses yourself, replace anything private in them with made-up values, and hand them over as files. Before allowing a builder any command beyond tests, the type check and the formatter, read what it touches outside the checkout: a command that sounds local ("codegen", "sync") can upload unaudited code to a live environment.
 5. **Combine and check.** Read every diff yourself; a builder's summary describes what it meant to do. Put the pieces together and run the project's full check on the combined work: tests, type check, lint and build, whatever the project calls its gate. A test run alone is not the full check.
 6. **Audit once.** Start the audit set together, each auditor with its own focus. Leave the audited checkout unchanged until they have all reported; a review of code that moved is noise.
 7. **Verify and fix.** Sort the findings (see [Keeping it short](#keeping-it-short)). Confirm each important one yourself, with a failing test or the exact inputs, before acting on it; expect some findings to be wrong and some real ones to be stated too mildly. Read the code around a minor one before you fix it or drop it. A fix that changes behaviour comes with a test that fails without it. A large fix goes back to the builder that wrote the piece.
@@ -111,6 +113,8 @@ A question earns its place only when the answer changes what gets built and a wr
 ## Keeping it short
 
 **Finish line.** The task is done when the finish line from step 1 is met and the audit budget is spent. Work that would be nice but is not on the line goes on the follow-up list. Do not add features, refactors or clean-ups nobody asked for.
+
+If the user has set a goal with the harness's own goal command (`/goal` in Claude Code and Codex), its condition is part of the request and belongs on the finish line. It does not buy more rounds: when the audit budget is spent and the condition is still unmet, say what is unmet and why, and stop. [references/harnesses.md](references/harnesses.md) has the details.
 
 **Audit budget.** Sort every finding once:
 
@@ -146,6 +150,7 @@ A member can be unlisted, out of quota, signed out, blocked by its provider's fi
 - Try the obvious repair once: drop or lower a setting the session does not offer, reword a brief a filter refused (see the wording notes in [references/briefs.md](references/briefs.md)), start it again if it failed to start.
 - If that fails, carry on with the members you have. Building and the other audits go ahead.
 - Do not put a different model in a missing member's place on your own. The roster is the user's choice, and a silent swap makes the audit something other than what they asked for. Use a stand-in only if the roster names one. The exception is a session that can reach no other provider at all: there, field the team from the models you have, as [references/harnesses.md](references/harnesses.md) describes, and say so with the plan.
+- A harness can also swap a member's model without telling you, through a fallback setting that takes over when a provider is out of usage or overloaded. When a member reports, check the model the harness says it ran on, where the harness shows it; the member's own word for its model is not evidence. Keep the work, and count the member as what it really was: an auditor that ran on the builder's provider is a same-provider audit, which on high-stakes work is on the mandate's stop list. Name the swap in the report.
 - Say which member was missing and why: with the plan if you know at the start, otherwise in the one-line wait note, and always in the final report. This is information, not a question, unless it trips the mandate's stop list.
 
 ## When the starting point is not committed
@@ -177,7 +182,7 @@ A model the user names for one task ("use Gemini as the builder this time") appl
 
 ## Further references
 
-- What this session can start, and how to wait and set a wake-up in each harness: [references/harnesses.md](references/harnesses.md).
+- What this session can start, how to wait and set a wake-up in each harness, permission modes, goals and side questions, and machine load: [references/harnesses.md](references/harnesses.md).
 - The roster format, with an example to copy: [references/roster.md](references/roster.md).
 - Briefs for builders, auditors and the re-check: [references/briefs.md](references/briefs.md).
 - Where these rules come from, with the measurements and the vendor guidance behind them: [references/source-notes.md](references/source-notes.md).
