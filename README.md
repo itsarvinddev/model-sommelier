@@ -2,6 +2,8 @@
 
 An agent skill that picks a suitable worker model and reasoning effort for delegated work, so a coding agent finishes substantial tasks with less usage. It works with Claude, OpenAI (ChatGPT and Codex) and Gemini models, and adding a provider means adding one reference file.
 
+![The four tiers and the models each one maps to for Claude, OpenAI and Gemini](assets/model-sommelier-tiers.png)
+
 It does three things:
 
 - Keeps small work direct. A typo fix or a lookup never needs a subagent.
@@ -71,6 +73,30 @@ An agent reads SKILL.md and then only the file for each provider whose models it
 - Model names, effort levels and prices change. If a model listed here is gone from your picker, the skill tells the agent to work from what the runtime actually lists.
 - In Antigravity a worker is placed on a tier (`inherit`, `flash_lite`, `flash` or `pro`), not on a named model, and has no thinking level of its own. Antigravity decides which model each tier means. Its reader and analyst profiles are read-only by instruction, because the only Antigravity tool that can search files can also write.
 - Gemini CLI has no per-call model control, so there a profile is the only way to put one worker on a cheaper model than the session.
+
+## Resources
+
+The routing rules come from each vendor's own guidance, and the runtime details from their documentation, their source where it is public, and live runs. These are the sources the skill was built from. [source-notes.md](skills/model-sommelier/references/source-notes.md) records what each one contributed and the date it was read.
+
+Choosing a model and effort level:
+
+- Anthropic: [Which Claude model should you build with?](https://claude.dev/blog/which-claude-model-should-you-build-with/), [A practical guide to shipping with Claude Code](https://claude.dev/blog/the-work-after-you-open-a-pr/), [Prompting Claude Fable 5.2](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2), [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices)
+- OpenAI: [Model selection guide](https://developers.openai.com/api/docs/guides/model-selection), [Models](https://developers.openai.com/api/docs/models), [Models in ChatGPT and Codex](https://learn.chatgpt.com/docs/models?surface=app), [Prompting GPT-6.2 in Codex](https://learn.chatgpt.com/guides/prompting-gpt-6-2-astra), [Prompt engineering best practices](https://help.openai.com/en/articles/6654000-best-practices-for-prompt-engineering-with-the-openai-api)
+- Google: [Models](https://aistudio.google.com/docs/models), [Choosing a model](https://aistudio.google.com/docs/choosing-a-model), [Latest model](https://aistudio.google.com/docs/latest-model)
+
+How each runtime starts and configures a worker:
+
+- Claude Code: [Subagents](https://code.claude.com/docs/en/sub-agents), [Model configuration](https://code.claude.com/docs/en/model-config)
+- Codex: [Subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents.md)
+- Gemini CLI: [Subagents](https://geminicli.com/docs/core/subagents/), [Tools reference](https://geminicli.com/docs/reference/tools/), and the [source](https://github.com/google-gemini/gemini-cli)
+- Antigravity: [Custom subagents](https://antigravity.google/docs/subagents), [Models](https://antigravity.google/docs/models), [`/effort`](https://antigravity.google/docs/cli/commands/effort)
+
+Writing and publishing a skill:
+
+- [Agent Skills best practices](https://agentskills.io/skill-creation/best-practices)
+- [Claude skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices)
+- [Build skills for ChatGPT and Codex](https://learn.chatgpt.com/docs/build-skills)
+- [skills.sh documentation](https://www.skills.sh/docs) and [how a skill gets listed](https://github.com/vercel-labs/skills/issues/880)
 
 ## License
 
