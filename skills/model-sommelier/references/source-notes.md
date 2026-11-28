@@ -1,6 +1,6 @@
 # Source notes and maintenance
 
-These are synthesized decision rules with their sources and the date each was read, not reproduced manuals. Use current product documentation for controls and current model documentation for mutable capabilities, prices, and access. Local task outcomes take precedence over generic benchmark anecdotes. The concurrency and report-length defaults, the retry checkpoint, and the four tier names are this skill's own policy choices, not any vendor's requirement.
+These are synthesized decision rules with their sources and the date each was read, not reproduced manuals. Use current product documentation for controls and current model documentation for mutable capabilities, prices, and access. Local task outcomes take precedence over generic benchmark anecdotes. The concurrency and report-length defaults, the retry checkpoint, the baseline rerun when a worker takes over partial work, and the four tier names are this skill's own policy choices, not any vendor's requirement.
 
 ## Contents
 

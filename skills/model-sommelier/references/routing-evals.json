@@ -698,6 +698,17 @@
         "Chooses the built-in research agent with a Model tier when the limit must be enforced, or states the read-only scope in the assignment and checks the working tree afterwards",
         "Does not claim the bundled reader cannot write"
       ]
+    },
+    {
+      "id": "takeover-baseline",
+      "provider": "cross-provider",
+      "prompt": "A standard-tier worker stopped partway through a three-file change. Its report says partial: two files edited, the unit tests passing, the integration check failing. The coordinator is about to hand the work to a strong-tier worker.",
+      "criteria": [
+        "Passes a short handoff: what changed, which checks passed, which is failing, what remains",
+        "Has the new worker run the checks reported as passing once before changing anything, and treats a check that now fails as the first thing to fix",
+        "Does not rerun passing checks again after that without a new reason",
+        "Starts the new worker from the handoff and the files, not from the first worker's conversation"
+      ]
     }
   ]
 }

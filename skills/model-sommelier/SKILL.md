@@ -55,7 +55,7 @@ For sustained work, carry a short progress checklist through handoffs and compac
 
 Use at most **two active workers** by default, one delegation layer, and disjoint write ownership. Batch larger independent audits; expand only when justified. Inspect consequential evidence or changed code once and run required integration checks. Do not duplicate a worker's discovery or repeat passing checks without a new reason. Keep reports concise with locations, actual check results, and uncertainties; preserve large logs in files.
 
-Treat output cut off by a turn or time limit as partial. Continue narrowly when useful; do not stop authorized work merely because a coordination default was reached. Workers do not commit, push, deploy, purchase, send external messages, or change account configuration unless their assignment carries that authorization.
+Treat output cut off by a turn or time limit as partial. When a different worker takes over partial work, have it run the checks the handoff reports as passing once before it changes anything: the earlier worker may have edited after its last run, and a check that now fails is the first thing to fix. That takeover is a new reason; the rule against repeating passing checks still holds everywhere else. Continue narrowly when useful; do not stop authorized work merely because a coordination default was reached. Workers do not commit, push, deploy, purchase, send external messages, or change account configuration unless their assignment carries that authorization.
 
 ## Escalate from evidence
 

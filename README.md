@@ -60,7 +60,7 @@ skills/model-sommelier/
   SKILL.md                      provider-neutral routing, hand-off and escalation rules
   references/provider-*.md      one file per provider: tier map, effort names, runtime controls
   references/adding-a-provider.md
-  references/routing-evals.json 67 routing scenarios for testing a change
+  references/routing-evals.json 68 routing scenarios for testing a change
   assets/agents/<runtime>/      worker profiles
   scripts/register.py           profile registration and bundle validation
 ```
@@ -91,7 +91,7 @@ It allows one diagnosed retry or escalation of the same failing piece, then reas
 
 ### Does the next model get the partial work?
 
-Yes. A worker that cannot finish reports `partial` or `blocked` along with the files it changed, the checks it actually ran and what remains, and its edits stay in the checkout. The next worker starts from that short handoff plus the files.
+Yes. A worker that cannot finish reports `partial` or `blocked` along with the files it changed, the checks it actually ran and what remains, and its edits stay in the checkout. The next worker starts from that short handoff plus the files, and reruns the checks reported as passing once before it changes anything, so it has a baseline it measured itself.
 
 It does not inherit the first worker's conversation. That is deliberate: copying a long history into a new worker costs tokens and carries over reasoning that already failed.
 
