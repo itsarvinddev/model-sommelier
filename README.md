@@ -46,12 +46,16 @@ At the start of substantial coding, debugging, review or research work in the ma
 
 ### In T3 Code
 
-T3 Code starts each provider's own agent, so both skills work in Claude, Codex and OpenCode threads once installed as above. Antigravity is the exception: T3 Code runs it with a private profile that reads skills only from `~/.gemini/config/skills` and worker profiles only from its own folder. Two commands cover it:
+T3 Code starts each provider's own agent, so both skills work in Claude, Codex and OpenCode threads once installed as above. Antigravity is the exception: T3 Code runs it with a private profile that reads skills only from `~/.gemini/config/skills` and worker profiles only from its own folder. Link the installed skills into that folder, then register the profiles:
 
 ```sh
-npx skills add itsarvinddev/model-sommelier -g -a antigravity
+mkdir -p ~/.gemini/config/skills
+ln -s ~/.agents/skills/model-sommelier ~/.gemini/config/skills/model-sommelier
+ln -s ~/.agents/skills/team-up ~/.gemini/config/skills/team-up
 python3 ~/.agents/skills/model-sommelier/scripts/register.py --install --runtime antigravity --t3-code
 ```
+
+The links follow `npx skills update`. Installing with `-a antigravity` works too, but it writes a separate copy that the update command left unchanged when tried.
 
 model-sommelier's [T3 Code notes](skills/model-sommelier/references/t3-code.md) say how T3 Code spells each provider's model and effort controls.
 

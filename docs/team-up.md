@@ -21,10 +21,11 @@ npx skills add itsarvinddev/model-sommelier --skill team-up
 
 Leave out `--skill team-up` to install it together with model-sommelier.
 
-In T3 Code every provider's agent loads its own skills, so install for each one you start threads with. Antigravity is the one to check: inside T3 Code it reads skills only from `~/.gemini/config/skills`, which `-a antigravity` installs into:
+In T3 Code every provider's agent loads its own skills, so install for each one you start threads with. Antigravity is the one to check: inside T3 Code it reads skills only from `~/.gemini/config/skills`. Link the installed skill there, so one copy stays up to date:
 
 ```sh
-npx skills add itsarvinddev/model-sommelier -g -a antigravity
+mkdir -p ~/.gemini/config/skills
+ln -s ~/.agents/skills/team-up ~/.gemini/config/skills/team-up
 ```
 
 This matters only for a thread that coordinates. A model that builds or audits works from its brief and needs no skill.
