@@ -33,7 +33,10 @@ Three or four paragraphs is normal.
   has and has not approved, and the project rules that matter for this
   piece (the member may not have read the project's instruction files).
   Also that the member does the work itself and starts no agents of its
-  own: many tools give a member the same delegation tools you have.
+  own: many tools give a member the same delegation tools you have. And
+  that it leaves connected tool servers alone unless the brief names one:
+  a member usually inherits every server the session has, including ones
+  that can send mail, deploy or change live data.
 - **A time budget.** How long the piece should take, and that the member
   hands back what it has, marked partial, when the time is spent. A member
   with no budget can run for hours on a detail.
@@ -64,6 +67,11 @@ Commands: read, search and edit freely inside your files, and run tests,
   not allowed, leave the resulting error in place and name it in your
   report. If any command prints something you did not expect, paste that
   output word for word in your report.
+Connected tools: you may have tool servers (MCP) for mail, cloud
+  accounts, deploys, analytics or data. Use none of them for this task,
+  except: <the ones this item needs, or "none">. Reading documentation
+  through one is fine; anything that sends, publishes, deploys, spends or
+  changes data outside this checkout is not.
 Shared machine: the machine's ports, local databases, caches and
   containers are shared with other builders working right now, even where
   your checkout is your own. For your tests use: <a port, a database name, or "the tests
@@ -129,6 +137,8 @@ Send back: what you changed and why, what you verified and how, anything
 This is a correctness review of our own application code. It is read-only;
 do not change any file in the project. The one thing you write is your
 report. Do the review yourself; do not start other agents or subagents.
+Use no connected tool server (MCP) that sends, publishes, deploys or
+changes anything; this review needs only the checkout.
 Where: <path of the checkout to review> on branch <name>, changes since
   <base: the commit the work started from>.
 What the change is meant to do: <the intent, in two or three sentences>
@@ -164,7 +174,8 @@ findings.
 ```text
 This is a second look at fixes in our own application code. It is
 read-only; the one thing you write is your report. Do it yourself; do not
-start other agents or subagents.
+start other agents or subagents, and use no connected tool server (MCP)
+that sends, publishes, deploys or changes anything.
 Where: <path of the checkout> on branch <name>. Review only these changes:
   <the fixes' commits or diff range>.
 For each fix. What was wrong: <the finding, in two sentences>. What the

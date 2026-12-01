@@ -71,6 +71,15 @@ One end-to-end run in T3 Code, on a small test project whose tests bind a fixed 
 - Tested afterwards with six one-line probes (two OpenCode models, two Antigravity models, and a Codex and a Claude model as controls): T3 Code filled in the executed model for Codex and Claude and left it empty for all four others. OpenCode's session database and Antigravity's transcript each record the model per response, and both matched what was asked for, on the probes and on the run's two auditors from those providers. No real swap was observed, so that those records would show one is expected, not proven.
 - Not covered by the run: a supervised member, a real fallback swap, a machine short of memory, `/goal` and side questions.
 
+## Checks made on 2026-12-01
+
+Prompted by two first-hand posts on keeping several agents in step inside T3 Code ([setup notes](https://x.com/akacronos/status/2127502791522316510) and the [thread](https://x.com/akacronos/status/2127481016520769652) in which a T3 Code developer confirms its shared tool-server settings), and checked on one machine with a probe per provider.
+
+- A child sees what its own agent loads. Claude, Codex and OpenCode children listed this skill; an Antigravity child did not until the skill was placed in `~/.gemini/config/skills`, because T3 Code runs Antigravity with a private profile that links only that folder.
+- Tool servers are shared with every provider's child, which is why the briefs now tell members to leave them alone.
+- The `antigravity` provider listed Claude models next to Gemini ones, and a Gemini child failed with "Individual quota reached" while a Claude one under the same provider ran.
+- A widely shared "T3CODE.MD" setup file, by its own footer rebuilt from published telemetry and not written by T3 Code's author, was read and not adopted: it moves work to another vendor on a usage limit, ends each part with "next?", and asks before every push or merge.
+
 ## Skill format
 
 - [Agent Skills best practices](https://agentskills.io/skill-creation/best-practices) and [Claude skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices): a third-person description that says what the skill does and when to use it, a short SKILL.md with detail in reference files linked directly from it, and testing with every model that will use it.

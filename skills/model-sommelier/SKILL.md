@@ -21,6 +21,7 @@ The routing below is written in provider-neutral tiers: `light`, `standard`, `st
 | Codex CLI, Codex IDE extension, ChatGPT desktop app (GPT Luna, Terra, Sol, Astra) | [references/provider-openai.md](references/provider-openai.md) |
 | Gemini CLI or Antigravity (Gemini Flash-Lite, Hydrogen, Neon, Carbon) | [references/provider-gemini.md](references/provider-gemini.md) |
 | A delegation tool that lists several providers | The file for each provider whose models you plan to use |
+| T3 Code (`delegate_task`, `orchestrator_capabilities`) | Those provider files, then [references/t3-code.md](references/t3-code.md) for how T3 Code spells the controls |
 | Any other provider | [references/adding-a-provider.md](references/adding-a-provider.md) |
 
 Route within the session's own provider by default. Providers bill separately, and one provider's price list says nothing about another's plan limits, so moving work to a different provider is the user's choice (their request, a project rule, or a roster that another skill defines) and not a savings tactic to apply unasked. Where another policy fixes a model or setting for a worker, that choice stands and this skill covers the rest.
@@ -81,6 +82,7 @@ Distinguish observed plan utilization from API-equivalent dollar estimates. Do n
 
 - Installing the skill, or registering, checking and removing worker profiles in any runtime: [references/installing.md](references/installing.md).
 - Missing controls, forced settings, resumption or usage diagnosis in Claude Code: [references/claude-code-runtime.md](references/claude-code-runtime.md).
+- Controls, defaults and what each provider's child can see inside T3 Code: [references/t3-code.md](references/t3-code.md).
 - Only when implementing an application that calls the Claude API directly: [references/claude-api-routing.md](references/claude-api-routing.md).
 - Dated research behind these rules, per provider: [references/source-notes.md](references/source-notes.md).
 - Opt-in routing scenarios for evaluating a change to this skill, including comparison with single-model baselines and all worker and retry costs: [references/routing-evals.json](references/routing-evals.json).

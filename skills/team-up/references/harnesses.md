@@ -1,6 +1,6 @@
 # What this session can start
 
-The team you can field depends on the tools this session has. Work out which case you are in, then follow it. Where the session's own instructions say something different about its tools, they win over this file: tool names and parameters change, and the notes here were last checked on 2026-11-28 (sections 7 to 9, and the notes on fallback models, on 2026-11-29).
+The team you can field depends on the tools this session has. Work out which case you are in, then follow it. Where the session's own instructions say something different about its tools, they win over this file: tool names and parameters change, and the notes here were last checked on 2026-11-28 (sections 7 to 9, and the notes on fallback models, on 2026-11-29; the notes on tool servers and on Claude models under Antigravity on 2026-12-01).
 
 ## Contents
 
@@ -33,6 +33,9 @@ Signs: a tool that starts a child task on a named provider and model, and a tool
 - A builder that stops with a question is continued, not replaced (in T3 Code, `t3_pending_request` for a pending question, `t3_thread_send` to continue a stopped child).
 - Cancel a child you no longer need (in T3 Code, `task_cancel`).
 - Members on your own provider with no special needs can use your native subagent tool.
+- Count a member by its model, not by the provider name it is started under. In T3 Code the `antigravity` provider can list Claude models as well as Gemini ones, and a Claude model started there is not an auditor from another provider for work a Claude model built.
+- A child inherits the tool servers (MCP) the session and the machine are configured with, on every provider. Some can send mail, deploy or change live data, and the mandate does not reach a member unless the brief carries it. The briefs in [briefs.md](briefs.md) tell members to leave those servers alone; name one in a brief only when the item needs it and the mandate covers what it does.
+- A provider that is out of usage fails the child with the provider's own message (seen for Antigravity: "Individual quota reached", with the time until it resets). That member is missing until then; SKILL.md says how to carry on.
 
 ## 2. Subagents of your own provider only
 

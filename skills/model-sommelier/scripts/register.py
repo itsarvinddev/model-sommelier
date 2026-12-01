@@ -825,6 +825,23 @@ def resolve_target_claude_dir(args: argparse.Namespace) -> Path:
     return resolve_target_dir(args)
 
 
+def t3_antigravity_profiles(t3_dir: Path | None = None) -> list[Path]:
+    """Antigravity base directories inside T3 Code's private provider profiles.
+
+    T3 Code starts Antigravity with GEMINI_HOME set to a profile of its own, one
+    per Antigravity instance, so agents registered under ~/.gemini/config are not
+    loaded there. Each profile keeps its agents in <profile>/config/agents.
+    """
+    root = (t3_dir or Path.home() / ".t3" / "userdata").expanduser() / "providers" / "antigravity"
+    if not root.is_dir():
+        return []
+    return sorted(
+        profile / "config"
+        for profile in root.iterdir()
+        if profile.is_dir() and not profile.is_symlink() and (profile / "config").is_dir()
+    )
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Check, install, uninstall, or validate the model-sommelier skill and subagents."
@@ -835,6 +852,18 @@ def parse_args() -> argparse.Namespace:
     for option in ("codex", "gemini", "antigravity"):
         parser.add_argument(f"--{option}-dir", type=Path, default=None,
                             help="Explicit runtime base directory containing agents/.")
+    parser.add_argument(
+        "--t3-code",
+        action="store_true",
+        help="With --runtime antigravity: act on every Antigravity profile T3 Code keeps "
+             "(<t3-dir>/providers/antigravity/*/config) instead of ~/.gemini/config.",
+    )
+    parser.add_argument(
+        "--t3-dir",
+        type=Path,
+        default=None,
+        help="T3 Code's data directory for --t3-code (default: ~/.t3/userdata).",
+    )
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument(
         "--check",
@@ -903,6 +932,15 @@ def parse_args() -> argparse.Namespace:
         parser.error("--force requires --install or --uninstall")
     if args.project_dir is not None and args.scope != "project":
         parser.error("--project-dir requires --scope project")
+    if args.t3_dir is not None and not args.t3_code:
+        parser.error("--t3-dir requires --t3-code")
+    if args.t3_code:
+        if args.runtime != "antigravity":
+            parser.error("--t3-code requires --runtime antigravity")
+        if args.scope != "user" or args.antigravity_dir is not None:
+            parser.error("--t3-code cannot be combined with --scope project or --antigravity-dir")
+        if args.validate:
+            parser.error("--t3-code does not apply to --validate")
     return args
 
 
@@ -943,7 +981,48 @@ def _run(args: argparse.Namespace) -> int:
         _emit(report, args.json)
         return 0 if ok else 1
 
-    claude_dir = resolve_target_dir(args)
+    if not args.t3_code:
+        code, payload = _run_target(args, source_root, resolve_target_dir(args))
+        _emit(payload, args.json)
+        return code
+
+    action = "install" if args.install else "uninstall" if args.uninstall else "check"
+    t3_dir = (args.t3_dir or Path.home() / ".t3" / "userdata").expanduser()
+    profiles = t3_antigravity_profiles(t3_dir)
+    merged: dict[str, Any] = {
+        "action": action,
+        "ok": True,
+        "scope": args.scope,
+        "notes": [],
+        "runtime": args.runtime,
+        "target_dir": str(t3_dir / "providers" / "antigravity"),
+        "target_dirs": [str(profile) for profile in profiles],
+        "entries": [],
+    }
+    if not profiles:
+        message = (f"no T3 Code Antigravity profile under {merged['target_dir']}; "
+                   "T3 Code creates one the first time an Antigravity thread runs")
+        if args.install:
+            merged.update(ok=False, errors=[message])
+            _emit(merged, args.json)
+            return 1
+        merged["notes"].append(message)
+        _emit(merged, args.json)
+        return 0
+    worst = 0
+    for profile in profiles:
+        code, payload = _run_target(args, source_root, profile)
+        worst = max(worst, code)
+        merged["ok"] = merged["ok"] and bool(payload.get("ok"))
+        merged["notes"].extend(payload.get("notes", []))
+        merged["entries"].extend(payload.get("entries", []))
+        if payload.get("errors"):
+            merged.setdefault("errors", []).extend(payload["errors"])
+    _emit(merged, args.json)
+    return worst
+
+
+def _run_target(args: argparse.Namespace, source_root: Path, claude_dir: Path) -> tuple[int, dict[str, Any]]:
     agents_only = args.agents_only
     notes: list[str] = []
     if RUNTIMES[args.runtime][4] and not agents_only:
@@ -962,16 +1041,14 @@ def _run(args: argparse.Namespace) -> int:
 
     if args.install:
         if args.relative and not follows_links:
-            _emit(
+            return 2, (
                 {
                     "action": "install",
                     "ok": False,
                     "runtime": args.runtime,
                     "errors": [f"{args.runtime} does not load linked agent files; --relative is not supported for it"],
-                },
-                args.json,
+                }
             )
-            return 2
         ok, results = install_entries(
             entries,
             # A runtime that ignores links gets real files even without --copy.
@@ -979,7 +1056,7 @@ def _run(args: argparse.Namespace) -> int:
             relative_symlinks=args.relative,
             force=args.force,
         )
-        _emit(
+        return 0 if ok else 1, (
             {
                 "action": "install",
                 "ok": ok,
@@ -989,14 +1066,12 @@ def _run(args: argparse.Namespace) -> int:
                 "target_dir": str(claude_dir),
                 **({"claude_dir": str(claude_dir)} if args.runtime == "claude-code" else {}),
                 "entries": results,
-            },
-            args.json,
+            }
         )
-        return 0 if ok else 1
 
     if args.uninstall:
         ok, results = uninstall_entries(entries, force=args.force)
-        _emit(
+        return 0 if ok else 1, (
             {
                 "action": "uninstall",
                 "ok": ok,
@@ -1006,10 +1081,8 @@ def _run(args: argparse.Namespace) -> int:
                 "target_dir": str(claude_dir),
                 **({"claude_dir": str(claude_dir)} if args.runtime == "claude-code" else {}),
                 "entries": results,
-            },
-            args.json,
+            }
         )
-        return 0 if ok else 1
 
     results = [inspect_entry(kind, src, dst) for kind, src, dst in entries]
     if not follows_links:
@@ -1020,7 +1093,7 @@ def _run(args: argparse.Namespace) -> int:
                     detail=f"{args.runtime} ignores linked agent files; rerun --install to replace the link with a copy",
                 )
     ok = all(item["status"] == "ok" for item in results)
-    _emit(
+    return 0 if ok else 1, (
         {
             "action": "check",
             "ok": ok,
@@ -1030,10 +1103,8 @@ def _run(args: argparse.Namespace) -> int:
             "target_dir": str(claude_dir),
             **({"claude_dir": str(claude_dir)} if args.runtime == "claude-code" else {}),
             "entries": results,
-        },
-        args.json,
+        }
     )
-    return 0 if ok else 1
 
 
 def main() -> int:

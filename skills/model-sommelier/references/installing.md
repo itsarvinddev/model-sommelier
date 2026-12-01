@@ -1,6 +1,6 @@
 # Installing the skill and registering worker profiles
 
-Read when the user asks to install, register, check, update or remove this skill or its worker profiles. Every mutating command here changes the user's agent configuration, so run one only when they ask. Paths checked 2026-11-28.
+Read when the user asks to install, register, check, update or remove this skill or its worker profiles. Every mutating command here changes the user's agent configuration, so run one only when they ask. Paths checked 2026-11-28; the T3 Code paths on 2026-12-01.
 
 ## The skill folder
 
@@ -12,10 +12,13 @@ The skill is one folder. The skills CLI (`npx skills add`) or a runtime's own in
 | Codex | `~/.agents/skills/model-sommelier` | `<repo>/.agents/skills/model-sommelier` |
 | Gemini CLI | `~/.gemini/skills/model-sommelier` or `~/.agents/skills/model-sommelier` | `<repo>/.gemini/skills/model-sommelier` or `<repo>/.agents/skills/model-sommelier` |
 | Antigravity | `~/.gemini/config/skills/model-sommelier` (recent versions also read `~/.agents/skills/`) | `<repo>/.agents/skills/model-sommelier` |
+| Antigravity inside T3 Code | `~/.gemini/config/skills/model-sommelier` only | `<repo>/.agents/skills/model-sommelier` |
 
 After installing, restart or reload the runtime (`/skills reload` in Gemini CLI; Antigravity rereads skills each turn, but Antigravity CLI needs `/skills reload` or a new conversation before `/model-sommelier` appears as a command). Invoke the skill by name for reliable activation: `/model-sommelier` in Claude Code and Antigravity, `$model-sommelier` or `/skills` in Codex. Gemini CLI has no slash command per skill: name the skill in the prompt, and it asks for consent the first time it activates one.
 
 Antigravity CLI also reads `~/.gemini/skills/` and `~/.gemini/antigravity-cli/skills/`, and a copy there takes priority over the workspace copy and over `~/.gemini/config/skills/`. Someone who uses both Gemini CLI and Antigravity CLI should keep one copy, or update both, so an old copy does not shadow a new one. Automatic selection is relevance-based in every runtime. To apply the skill to all substantial work, the user can add one line to the runtime's instruction file (`CLAUDE.md`, `AGENTS.md` or `GEMINI.md`) that says to load it in the main session and never inside workers.
+
+T3 Code starts each provider's own agent, so the rows above apply there too, with one exception. It runs Antigravity with a private profile in place of `~/.gemini`, one folder per Antigravity instance under `~/.t3/userdata/providers/antigravity/`. That profile's skills folder is a link to `~/.gemini/config/skills`, and `~/.agents/skills` is not read, so for Antigravity inside T3 Code the skill has to be in `~/.gemini/config/skills` (`npx skills add <repo> -g -a antigravity` puts it there, as a copy that `npx skills update` refreshes).
 
 ## Worker profiles
 
@@ -27,6 +30,7 @@ The profiles are optional. Without them the skill falls back to built-in agents,
 | `codex` | `assets/agents/codex/*.toml` | `~/.codex/agents/` (or `$CODEX_HOME/agents/`) | `<repo>/.codex/agents/` |
 | `gemini-cli` | `assets/agents/gemini-cli/*.md` | `~/.gemini/agents/` | `<repo>/.gemini/agents/` |
 | `antigravity` | `assets/agents/antigravity/*.md` | `~/.gemini/config/agents/` | `<repo>/.agents/agents/` |
+| `antigravity --t3-code` | `assets/agents/antigravity/*.md` | `agents/` in every Antigravity profile T3 Code keeps | not applicable |
 
 Run from the skill folder:
 
@@ -34,10 +38,13 @@ Run from the skill folder:
 python3 scripts/register.py --check --runtime codex
 python3 scripts/register.py --install --runtime codex
 python3 scripts/register.py --uninstall --runtime codex
+python3 scripts/register.py --install --runtime antigravity --t3-code
 python3 scripts/register.py --validate --json
 ```
 
 For `claude-code` the helper also registers the skill folder itself under `skills/model-sommelier` when it is run from a copy kept elsewhere. Run from the installed skill folder, it sees the skill is already in place and registers the profiles only; `--agents-only` asks for that explicitly. The other runtimes register profiles only. Gemini CLI loads project-scope agents only in a trusted folder and after the user acknowledges them. In Antigravity, `agy agents` lists only agents that can act as the main agent, so the three profiles do not appear there even when they are registered and usable.
+
+The profiles in `~/.gemini/config/agents/` are not loaded by Antigravity inside T3 Code, because of the private profile described above. `--runtime antigravity --t3-code` runs the same check, install or uninstall on `config/agents` in each of those profiles (`--t3-dir` names T3 Code's data directory when it is not `~/.t3/userdata`). T3 Code creates a profile the first time an Antigravity thread runs; before that, install reports that there is nothing to register into. Someone who uses Antigravity both ways registers twice, once with the flag and once without. Run the helper from the installed skill folder, so the links point at a copy that stays in place.
 
 By default each registration is a symbolic link to the file in the skill folder, so the profiles follow a skill update. Gemini CLI does not load linked agent files, so for `gemini-cli` the helper always writes copies, refuses `--relative`, and `--check` reports a link as a conflict that a plain `--install` repairs. Pass `--copy` to write real files instead, which is the safer choice for a project installation that is committed (`--install --scope project --project-dir /path/to/repo --copy`) or for a runtime that does not follow links. Use `--relative` only when the linked source will remain available. `--codex-dir`, `--gemini-dir`, `--antigravity-dir` and `--claude-dir` point the helper at a different base directory. Consult `--help` for the full set of modes. The helper does not commit or publish anything.
 

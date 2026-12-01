@@ -44,6 +44,17 @@ The [skills CLI](https://www.skills.sh/docs) installs for the agents it finds on
 At the start of substantial coding, debugging, review or research work in the main session, load the model-sommelier skill and follow its routing. Never load it inside a subagent.
 ```
 
+### In T3 Code
+
+T3 Code starts each provider's own agent, so both skills work in Claude, Codex and OpenCode threads once installed as above. Antigravity is the exception: T3 Code runs it with a private profile that reads skills only from `~/.gemini/config/skills` and worker profiles only from its own folder. Two commands cover it:
+
+```sh
+npx skills add itsarvinddev/model-sommelier -g -a antigravity
+python3 ~/.agents/skills/model-sommelier/scripts/register.py --install --runtime antigravity --t3-code
+```
+
+model-sommelier's [T3 Code notes](skills/model-sommelier/references/t3-code.md) say how T3 Code spells each provider's model and effort controls.
+
 ## Supported models
 
 | Tier | Claude | OpenAI | Gemini |
@@ -70,6 +81,7 @@ python3 scripts/register.py --install --runtime codex
 | `codex` | `~/.codex/agents/` (or `$CODEX_HOME/agents/`) |
 | `gemini-cli` (always copies; Gemini CLI ignores linked files) | `~/.gemini/agents/` |
 | `antigravity` | `~/.gemini/config/agents/` |
+| `antigravity --t3-code` | the Antigravity profiles T3 Code keeps under `~/.t3/userdata/providers/antigravity/` |
 
 The helper needs Python 3.9 or later and nothing else. It checks every destination first and stops at any file that differs from its own; `--force` replaces such a file and keeps a backup. `--uninstall` removes only registrations that match this skill's files, and never the skill folder it is run from. Details are in [installing.md](skills/model-sommelier/references/installing.md).
 
@@ -80,6 +92,7 @@ skills/model-sommelier/
   SKILL.md                      provider-neutral routing, hand-off and escalation rules
   references/provider-*.md      one file per provider: tier map, effort names, runtime controls
   references/adding-a-provider.md
+  references/t3-code.md         how T3 Code spells the controls, and what each provider's child sees
   references/routing-evals.json 68 routing scenarios for testing a change
   assets/agents/<runtime>/      worker profiles
   scripts/register.py           profile registration and bundle validation

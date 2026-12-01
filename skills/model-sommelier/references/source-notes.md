@@ -97,3 +97,12 @@ Haiku 5.5's prompt-price tier rises above 100K total prompt tokens, including ca
 - [Build skills for ChatGPT and Codex](https://learn.chatgpt.com/docs/build-skills). Codex reads `.agents/skills` from the working directory up to the repository root and `~/.agents/skills`; an optional `agents/openai.yaml` holds interface and policy metadata.
 - [skills.sh documentation](https://www.skills.sh/docs) and [vercel-labs/skills issue 880](https://github.com/vercel-labs/skills/issues/880). There is no submission step: a skill appears on skills.sh after someone installs it with `npx skills add <owner>/<repo>` while telemetry is on. The CLI installs the skill folder only; it does not place agent definition files, which is why `scripts/register.py` exists.
 - A reference file named `claude.md` or `gemini.md` is read as a runtime instruction file on a case-insensitive file system. Provider files are therefore named `provider-<name>.md`.
+
+## T3 Code, checked 2026-12-01
+
+Read from the running session's tools in T3 Code 0.1.13 and from one probe per provider on one machine; not vendor documentation.
+
+- `orchestrator_capabilities` gave the model identifiers, the effort option per provider (`effort`, `reasoningEffort`, `thought_level`, `variant`) and a default per model, `low` for the Codex models. A model it listed was refused at start once.
+- Probes asking each child what it could see: Claude and Codex children listed the skill and the three profiles; an OpenCode child listed the skill and only its built-in agent types; an Antigravity child listed neither until the skill was in `~/.gemini/config/skills` and the profiles were registered with `--t3-code`, after which it listed both. Its `GEMINI_HOME` pointed at T3 Code's private profile.
+- `executedModel` was filled in for Claude and Codex children and empty for Antigravity and OpenCode children.
+- The private Antigravity profile was first described in [a user's setup notes](https://x.com/akacronos/status/2127502791522316510) and in the [t3-pstack](https://github.com/chhoumann/t3-pstack) installer's README; both matched what the probes showed.

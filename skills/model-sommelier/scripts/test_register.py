@@ -791,6 +791,87 @@ class RegistrationTests(unittest.TestCase):
                 args = self.cli("--runtime", "codex", "--scope", "project", "--project-dir", self.root)
                 self.assertEqual(register.resolve_target_dir(args), self.root / ".codex")
 
+    def run_json(self, *arguments):
+        import io
+        from contextlib import redirect_stdout
+        output = io.StringIO()
+        with patch.object(register, "skill_root", return_value=self.source), redirect_stdout(output):
+            status = register._run(self.cli(*arguments, "--json"))
+        return status, json.loads(output.getvalue())
+
+    def test_t3_code_registers_every_antigravity_profile(self):
+        t3 = self.root / "t3data"
+        providers = t3 / "providers" / "antigravity"
+        first, second = providers / "aaa" / "config", providers / "bbb" / "config"
+        first.mkdir(parents=True)
+        second.mkdir(parents=True)
+        (providers / "no-config-yet").mkdir()
+        (providers / "stray-file").write_text("not a profile")
+        self.assertEqual(register.t3_antigravity_profiles(t3), [first, second])
+        base = ("--runtime", "antigravity", "--t3-code", "--t3-dir", t3)
+
+        status, report = self.run_json("--check", *base)
+        self.assertEqual(status, 1)
+        self.assertFalse(report["ok"])
+        self.assertEqual(len(report["entries"]), 6)
+
+        status, report = self.run_json("--install", *base)
+        self.assertEqual(status, 0, report)
+        self.assertEqual(report["target_dirs"], [str(first), str(second)])
+        for config in (first, second):
+            for name in register.EXPECTED_AGENTS:
+                self.assertTrue((config / "agents" / name).is_symlink())
+        self.assertFalse((providers / "no-config-yet" / "config").exists())
+        self.assertEqual(self.run_json("--check", *base)[0], 0)
+
+        status, report = self.run_json("--uninstall", *base)
+        self.assertEqual(status, 0, report)
+        for config in (first, second):
+            for name in register.EXPECTED_AGENTS:
+                self.assertFalse((config / "agents" / name).exists())
+
+    def test_t3_code_one_blocked_profile_fails_the_run_and_spares_the_other(self):
+        t3 = self.root / "t3data"
+        providers = t3 / "providers" / "antigravity"
+        # The blocked profile sorts first, so a later success must not hide it.
+        blocked, good = providers / "aaa" / "config", providers / "bbb" / "config"
+        good.mkdir(parents=True)
+        blocked.mkdir(parents=True)
+        (blocked / "agents").write_text("blocker")
+        status, report = self.run_json("--install", "--runtime", "antigravity", "--t3-code", "--t3-dir", t3)
+        self.assertEqual(status, 1)
+        self.assertFalse(report["ok"])
+        self.assertTrue((good / "agents" / "economy-reader.md").is_symlink())
+        self.assertEqual((blocked / "agents").read_text(), "blocker")
+
+    def test_t3_code_without_a_profile(self):
+        t3 = self.root / "t3data"
+        base = ("--runtime", "antigravity", "--t3-code", "--t3-dir", t3)
+        status, report = self.run_json("--check", *base)
+        self.assertEqual(status, 0)
+        self.assertTrue(report["notes"])
+        self.assertEqual(report["entries"], [])
+        status, report = self.run_json("--install", *base)
+        self.assertEqual(status, 1)
+        self.assertFalse(report["ok"])
+        self.assertTrue(report["errors"])
+        self.assertFalse(t3.exists())
+
+    def test_t3_code_argument_rules(self):
+        import io
+        from contextlib import redirect_stderr
+        for arguments in (
+            ("--t3-code",),
+            ("--runtime", "codex", "--t3-code"),
+            ("--runtime", "antigravity", "--t3-dir", self.root),
+            ("--runtime", "antigravity", "--t3-code", "--antigravity-dir", self.target),
+            ("--runtime", "antigravity", "--t3-code", "--scope", "project"),
+            ("--runtime", "antigravity", "--t3-code", "--validate"),
+        ):
+            with self.subTest(arguments=arguments), redirect_stderr(io.StringIO()):
+                with self.assertRaises(SystemExit):
+                    self.cli(*arguments)
+
     def test_antigravity_project_next_to_installed_bundle(self):
         project = self.root / "repo"
         source = make_bundle(project / ".agents" / "skills" / "model-sommelier")
