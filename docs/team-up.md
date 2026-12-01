@@ -21,7 +21,7 @@ npx skills add itsarvinddev/model-sommelier --skill team-up
 
 Leave out `--skill team-up` to install it together with model-sommelier.
 
-In T3 Code every provider's agent loads its own skills, so install for each one you start threads with. Antigravity is the one to check: inside T3 Code it reads skills only from `~/.gemini/config/skills`. Link the installed skill there, so one copy stays up to date:
+In [T3 Code](https://t3.codes) every provider's agent loads its own skills, so install for each one you start threads with. Antigravity is the one to check: inside T3 Code it reads global skills from `~/.gemini/config/skills` ([its T3 Code page](https://github.com/pingdotgg/t3code/blob/main/docs/user/providers-antigravity.md#skills-and-attachments) lists every folder). Link the installed skill there, so one copy stays up to date:
 
 ```sh
 mkdir -p ~/.gemini/config/skills
@@ -67,7 +67,7 @@ Your agent tool can also prompt for each command a member runs. That is separate
 
 The skill ships with an example roster. To set your own, tell the agent ("use Gemini as the second auditor from now on") or copy the skill's `references/roster.md` (in this repo, `skills/team-up/references/roster.md`) to `~/.team-up/roster.md` and edit it. A roster in `.team-up/roster.md` inside a project applies to that project. Rosters kept there survive skill updates.
 
-The full team needs a tool that can start models from several providers. With subagents of one provider only, the skill fields the team from what you have and tells you the audits were same-provider. With no way to start another agent, the coordinator does a separate review pass and says so.
+The full team needs a tool that can start models from several providers, such as [T3 Code](https://t3.codes) with its [`delegate_task`](https://github.com/pingdotgg/t3code/blob/main/docs/user/subagents.md). With subagents of one provider only, the skill fields the team from what you have and tells you the audits were same-provider. With no way to start another agent, the coordinator does a separate review pass and says so.
 
 It pairs with [model-sommelier](../README.md), the other skill in this repository: team-up decides which provider plays which role, and model-sommelier picks the model and effort within a provider for anything the roster leaves open.
 
@@ -111,9 +111,11 @@ The skill asks you once. Your agent tool may still ask about each command, and h
 
 Members run in your session's mode. You can ask for one member to be supervised, in the request or in your roster. That makes it pause for your approval; it does not make it read-only. The skill keeps auditors read-only through their brief and checks afterwards that nothing changed.
 
+Providers differ. T3 Code's [permission modes page](https://github.com/pingdotgg/t3code/blob/main/docs/user/permission-modes.md) notes, for example, that OpenCode has no Auto mode and asks as it does when supervised, and that Antigravity may still prompt in Full access.
+
 ### Can I pin the finish line so it keeps going?
 
-Claude Code and Codex have a `/goal` command. You state a condition ("all tests pass and the export is audited by two providers") and the tool keeps the session working until it is met. The skill treats that condition as part of your request. It does not buy extra review rounds: when the one audit and the one re-check are done and the condition is still unmet, the skill says what is missing and stops, and you decide whether to ask for another round.
+Claude Code and Codex have a `/goal` command, and in T3 Code it also works in OpenCode 2.2.5 or later ([Goals](https://github.com/pingdotgg/t3code/blob/main/docs/user/composer.md#goals)). You state a condition ("all tests pass and the export is audited by two providers") and the tool keeps the session working until it is met. The skill treats that condition as part of your request. It does not buy extra review rounds: when the one audit and the one re-check are done and the condition is still unmet, the skill says what is missing and stops, and you decide whether to ask for another round.
 
 ### Can I ask it something without interrupting the work?
 
@@ -135,7 +137,7 @@ Your agent tool may replace a model on its own, through a fallback setting that 
 
 ### Will a team slow down my machine?
 
-It can. Each member is a whole agent session, and each session starts its own copy of every tool server (MCP server) you have configured. [One measurement](https://smaje.net/blog/t3-code-macbook-setup) found nineteen sessions running 371 server processes with 11 GB of swap on a 24 GB laptop, and single servers ranging from 11 MB to 345 MB. The skill runs three builders at a time at most and stops each member when its work is in. If you run large teams often, turn off the servers a task does not need.
+It can. Each member is a whole agent session, and each session starts its own copy of every tool server (MCP server) you have configured. [One measurement](https://smaje.net/blog/t3-code-macbook-setup) found nineteen sessions running 371 server processes with 11 GB of swap on a 24 GB laptop, and single servers ranging from 11 MB to 345 MB. The skill runs three builders at a time at most and stops each member when its work is in. If you run large teams often, turn off the servers a task does not need. In T3 Code, a server added through T3 Code can be switched off for one project ([MCP servers and skills](https://github.com/pingdotgg/t3code/blob/main/docs/user/tools.md#per-project)).
 
 ### Do I need accounts with several providers?
 
@@ -169,6 +171,7 @@ The rules come from three places: measurements of real sessions run under an ear
 - OpenAI: [A practical guide to building agents](https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/), [Guardrails and human review](https://developers.openai.com/api/docs/guides/agents/guardrails-approvals), [Agents SDK: human in the loop](https://openai.github.io/openai-agents-python/human_in_the_loop), [Codex subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents.md)
 - Google: [Antigravity teamwork](https://antigravity.google/docs/teamwork), [Antigravity permissions](https://antigravity.google/docs/permissions), [Agent Development Kit: tool confirmation](https://adk.dev/tools-custom/confirmation/)
 - Practitioner reports: [Parallel coding agents on one MacBook with T3 Code](https://smaje.net/blog/t3-code-macbook-setup) (Harry Smaje), [Several Models in One App](https://gildhq.com/research/t3-code-multi-model) (GILD), [T3 Code: build AI agent teams with all frontier models](https://x.com/0xCodez/article/2124586834072330269) (0xCodez)
+- T3 Code: [t3.codes](https://t3.codes), the [source](https://github.com/pingdotgg/t3code), [Subagents and delegation](https://github.com/pingdotgg/t3code/blob/main/docs/user/subagents.md), [Permission modes](https://github.com/pingdotgg/t3code/blob/main/docs/user/permission-modes.md), [MCP servers and skills](https://github.com/pingdotgg/t3code/blob/main/docs/user/tools.md), [Goals](https://github.com/pingdotgg/t3code/blob/main/docs/user/composer.md#goals), and the provider pages for [Antigravity](https://github.com/pingdotgg/t3code/blob/main/docs/user/providers-antigravity.md) and [OpenCode](https://github.com/pingdotgg/t3code/blob/main/docs/user/providers-opencode.md)
 - Harness commands: [Claude Code `/goal`](https://code.claude.com/docs/en/goal.md), [Claude Code side questions](https://code.claude.com/docs/en/interactive-mode.md), [Codex goals](https://learn.chatgpt.com/use-cases/follow-goals)
 - Skill format: [Agent Skills best practices](https://agentskills.io/skill-creation/best-practices), [Claude skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices)
 

@@ -32,10 +32,12 @@ T3 Code starts each provider's own agent, so a child sees what that agent loads 
 | --- | --- | --- |
 | Claude | yes | yes, once registered for `claude-code` |
 | Codex | yes | yes, once registered for `codex` |
-| Antigravity | only from `~/.gemini/config/skills` | only when registered with `--runtime antigravity --t3-code` |
+| Antigravity | from `~/.gemini/config/skills`, not from `~/.agents/skills` | only when registered with `--runtime antigravity --t3-code` |
 | OpenCode | yes, from `~/.claude/skills` and its own skills folder | none: this skill ships no OpenCode profiles |
 
 T3 Code runs Antigravity with a private profile in place of `~/.gemini` (`GEMINI_HOME` points into `~/.t3/userdata/providers/antigravity/`). That profile links its skills folder to `~/.gemini/config/skills` and has its own `config/agents`, so skills in `~/.agents/skills` and profiles in `~/.gemini/config/agents` are not loaded there. [installing.md](installing.md) has the commands.
+
+T3 Code documents these parts itself: [subagents and delegation](https://github.com/pingdotgg/t3code/blob/main/docs/user/subagents.md), [Antigravity](https://github.com/pingdotgg/t3code/blob/main/docs/user/providers-antigravity.md), [MCP servers and skills](https://github.com/pingdotgg/t3code/blob/main/docs/user/tools.md) and [permission modes](https://github.com/pingdotgg/t3code/blob/main/docs/user/permission-modes.md).
 
 A child that lacks the profiles still works from a complete assignment. Models reached only through OpenCode are outside this skill's tier maps: use one when the user or a roster names it, at the setting they give.
 

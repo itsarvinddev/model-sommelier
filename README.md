@@ -46,7 +46,7 @@ At the start of substantial coding, debugging, review or research work in the ma
 
 ### In T3 Code
 
-T3 Code starts each provider's own agent, so both skills work in Claude, Codex and OpenCode threads once installed as above. Antigravity is the exception: T3 Code runs it with a private profile that reads skills only from `~/.gemini/config/skills` and worker profiles only from its own folder. Link the installed skills into that folder, then register the profiles:
+[T3 Code](https://t3.codes) starts each provider's own agent, so both skills work in Claude, Codex and OpenCode threads once installed as above. Antigravity is the exception: T3 Code runs it with a private profile that reads global skills from `~/.gemini/config/skills` and worker profiles only from its own folder. Link the installed skills into that folder, then register the profiles:
 
 ```sh
 mkdir -p ~/.gemini/config/skills
@@ -58,6 +58,13 @@ python3 ~/.agents/skills/model-sommelier/scripts/register.py --install --runtime
 The links follow `npx skills update`. Installing with `-a antigravity` works too, but it writes a separate copy that the update command left unchanged when tried.
 
 model-sommelier's [T3 Code notes](skills/model-sommelier/references/t3-code.md) say how T3 Code spells each provider's model and effort controls.
+
+T3 Code's own documentation covers the parts this section relies on:
+
+- [Subagents and delegation](https://github.com/pingdotgg/t3code/blob/main/docs/user/subagents.md): `delegate_task`, and naming a model with `@`.
+- [Antigravity](https://github.com/pingdotgg/t3code/blob/main/docs/user/providers-antigravity.md#skills-and-attachments): where it loads skills from. It also describes listing `~/.agents/skills` in a `skills.json` file, a route not tried here.
+- [MCP servers and skills](https://github.com/pingdotgg/t3code/blob/main/docs/user/tools.md): tool servers shared with every provider, and switching one off for a project.
+- [Permission modes](https://github.com/pingdotgg/t3code/blob/main/docs/user/permission-modes.md): the four modes and how each provider differs.
 
 ## Supported models
 
@@ -178,6 +185,12 @@ How each runtime starts and configures a worker:
 - Codex: [Subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents.md)
 - Gemini CLI: [Subagents](https://geminicli.com/docs/core/subagents/), [Tools reference](https://geminicli.com/docs/reference/tools/), and the [source](https://github.com/google-gemini/gemini-cli)
 - Antigravity: [Custom subagents](https://antigravity.google/docs/subagents), [Models](https://antigravity.google/docs/models), [`/effort`](https://antigravity.google/docs/cli/commands/effort)
+
+T3 Code, for running several providers from one place:
+
+- [t3.codes](https://t3.codes), the [source](https://github.com/pingdotgg/t3code) and the [documentation index](https://github.com/pingdotgg/t3code/blob/main/docs/README.md)
+- [Subagents and delegation](https://github.com/pingdotgg/t3code/blob/main/docs/user/subagents.md), [MCP servers and skills](https://github.com/pingdotgg/t3code/blob/main/docs/user/tools.md), [Permission modes](https://github.com/pingdotgg/t3code/blob/main/docs/user/permission-modes.md), [Messages and context](https://github.com/pingdotgg/t3code/blob/main/docs/user/composer.md)
+- Providers: [Claude](https://github.com/pingdotgg/t3code/blob/main/docs/user/providers-claude.md), [Codex](https://github.com/pingdotgg/t3code/blob/main/docs/user/providers-codex.md), [Antigravity](https://github.com/pingdotgg/t3code/blob/main/docs/user/providers-antigravity.md), [OpenCode](https://github.com/pingdotgg/t3code/blob/main/docs/user/providers-opencode.md)
 
 Writing and publishing a skill:
 

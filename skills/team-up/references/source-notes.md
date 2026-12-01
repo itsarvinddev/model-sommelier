@@ -78,6 +78,7 @@ Prompted by two first-hand posts on keeping several agents in step inside T3 Cod
 - A child sees what its own agent loads. Claude, Codex and OpenCode children listed this skill; an Antigravity child did not until the skill was placed in `~/.gemini/config/skills`, because T3 Code runs Antigravity with a private profile that links only that folder.
 - Tool servers are shared with every provider's child, which is why the briefs now tell members to leave them alone.
 - The `antigravity` provider listed Claude models next to Gemini ones, and a Gemini child failed with "Individual quota reached" while a Claude one under the same provider ran.
+- T3 Code's own pages agree with the probes and add detail: [subagents and delegation](https://github.com/pingdotgg/t3code/blob/main/docs/user/subagents.md) (a delegated child cannot exceed its parent's permission mode, and stopping the parent stops its children), [MCP servers and skills](https://github.com/pingdotgg/t3code/blob/main/docs/user/tools.md) (servers are shared with every provider and can be switched off per project), [permission modes](https://github.com/pingdotgg/t3code/blob/main/docs/user/permission-modes.md) and [goals](https://github.com/pingdotgg/t3code/blob/main/docs/user/composer.md#goals).
 - A widely shared "T3CODE.MD" setup file, by its own footer rebuilt from published telemetry and not written by T3 Code's author, was read and not adopted: it moves work to another vendor on a usage limit, ends each part with "next?", and asks before every push or merge.
 
 ## Skill format
