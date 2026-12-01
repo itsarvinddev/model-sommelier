@@ -75,7 +75,8 @@ Connected tools: you may have tool servers (MCP) for mail, cloud
 Shared machine: the machine's ports, local databases, caches and
   containers are shared with other builders working right now, even where
   your checkout is your own. For your tests use: <a port, a database name, or "the tests
-  need none of these">. Do not reset, migrate or empty a local database,
+  need none of these">. A database named here is yours to reset for
+  those tests. Do not reset, migrate or empty any other local database,
   and do not stop a process or container you did not start.
 Scope: do only this item, and do it yourself: do not start other agents or
   subagents. If you notice something else worth fixing, leave it and list

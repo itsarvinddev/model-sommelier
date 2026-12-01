@@ -6,7 +6,7 @@ Read when the session can start OpenAI workers: Codex CLI, the Codex IDE extensi
 
 | Tier | Model (identifier) | Start | Next step |
 | --- | --- | --- | --- |
-| `light` | GPT-6 Luna (`gpt-6-luna`) | `low` when the expected result is clear (extract fields, small edits); `high` when the worker must search or read across files | `xhigh` for a problem with clear constraints, then Sol `medium` |
+| `light` | GPT-6 Luna (`gpt-6-luna`) | `low` when the expected result is clear (extract fields, tag or classify supplied input); `high` when the worker must search or read across files | `xhigh` for a problem with clear constraints, then Sol `medium` |
 | `standard` | GPT-6.2 Sol (`gpt-6.2-sol`) | `medium` | `high` |
 | `strong` | GPT-6.2 Sol (`gpt-6.2-sol`) | `high` | `xhigh`, then Astra `low` or `medium` |
 | `frontier` | GPT-6.2 Astra (`gpt-6.2-astra`) | `medium` | `high`; `xhigh` for open-ended problems that need trade-offs weighed and assumptions tested |

@@ -46,7 +46,12 @@ At the start of substantial coding, debugging, review or research work in the ma
 
 ### In T3 Code
 
-[T3 Code](https://t3.codes) starts each provider's own agent, so both skills work in Claude, Codex and OpenCode threads once installed as above. Antigravity is the exception: T3 Code runs it with a private profile that reads global skills from `~/.gemini/config/skills` and worker profiles only from its own folder. Link the installed skills into that folder, then register the profiles:
+[T3 Code](https://t3.codes) starts each provider's own agent, so both skills work in Claude, Codex and OpenCode threads once installed as above. Antigravity is the exception: T3 Code runs it with a private profile that reads global skills from `~/.gemini/config/skills` and worker profiles only from its own folder. Two things have to be in place first:
+
+- the skills installed for your user, which needs `-g` (`npx skills add itsarvinddev/model-sommelier -g`), since the paths below are in your home folder;
+- one Antigravity thread run in T3 Code, because T3 Code creates the private profile the first time one runs, and the last command reports an error until it exists.
+
+Then link the installed skills into that folder and register the profiles:
 
 ```sh
 mkdir -p ~/.gemini/config/skills
@@ -94,7 +99,7 @@ python3 scripts/register.py --install --runtime codex
 | `antigravity` | `~/.gemini/config/agents/` |
 | `antigravity --t3-code` | the Antigravity profiles T3 Code keeps under `~/.t3/userdata/providers/antigravity/` |
 
-The helper needs Python 3.9 or later and nothing else. It checks every destination first and stops at any file that differs from its own; `--force` replaces such a file and keeps a backup. `--uninstall` removes only registrations that match this skill's files, and never the skill folder it is run from. Details are in [installing.md](skills/model-sommelier/references/installing.md).
+The helper needs Python 3.9 or later and nothing else. It checks every destination first and stops at any file that differs from its own; `--force` replaces such a file and keeps a backup. With `--t3-code` that holds for each profile on its own: a profile with a conflict is left alone, the others are still handled, and the run ends with an error. `--uninstall` removes only registrations that match this skill's files, and never the skill folder it is run from. Details are in [installing.md](skills/model-sommelier/references/installing.md).
 
 ## How it is organised
 

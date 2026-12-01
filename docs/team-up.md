@@ -21,7 +21,7 @@ npx skills add itsarvinddev/model-sommelier --skill team-up
 
 Leave out `--skill team-up` to install it together with model-sommelier.
 
-In [T3 Code](https://t3.codes) every provider's agent loads its own skills, so install for each one you start threads with. Antigravity is the one to check: inside T3 Code it reads global skills from `~/.gemini/config/skills` ([its T3 Code page](https://github.com/pingdotgg/t3code/blob/main/docs/user/providers-antigravity.md#skills-and-attachments) lists every folder). Link the installed skill there, so one copy stays up to date:
+In [T3 Code](https://t3.codes) every provider's agent loads its own skills, so install for each one you start threads with. Antigravity is the one to check: inside T3 Code it reads global skills from `~/.gemini/config/skills` ([its T3 Code page](https://github.com/pingdotgg/t3code/blob/main/docs/user/providers-antigravity.md#skills-and-attachments) lists every folder). Link the installed skill there, so one copy stays up to date. The path below is where a user-level install (`npx skills add ... -g`) puts it:
 
 ```sh
 mkdir -p ~/.gemini/config/skills
@@ -43,7 +43,7 @@ team up: add CSV export to the reports page, and have Codex and Gemini audit it
 | A small change, a question, a lookup | No team, unless you ask for one. The coordinator does it. |
 | One bounded, low-stakes change | The coordinator or one builder, then one auditor from another provider. |
 | Several items, or one item across many files | One builder per item, three at a time at most, then the full audit set once on the combined work. |
-| Anything touching production data, money, sign-in, permissions, privacy, migrations, concurrency or deletion | Full audit set plus an extra reviewer, and the plan is agreed before building. |
+| Anything touching production data, money, sign-in, permissions, privacy, migrations, concurrency or deletion | Full audit set plus an extra reviewer. If anything needs your go-ahead, building waits for your answer. |
 
 Then, in order: plan and get the one go-ahead if the task needs one, build, combine and run the project's check, audit once, verify and fix what matters, re-check the fixes once if needed, run the check a last time, ship as far as you approved, and report.
 
@@ -107,9 +107,9 @@ The skill asks you once. Your agent tool may still ask about each command, and h
 | Supervised | every command and file change | You approve each member's steps. The skill tells you so at the start. |
 | Auto-accept edits | commands, not edits | Fine for writing documents. Builders that run tests still prompt. |
 | Auto | what the provider's own check does not treat as routine | The best fit: routine work runs, risky steps still ask. |
-| Full access | nothing | Nothing stops a step except the skill's own rules, so the go-ahead you give is the only gate. |
+| Full access | almost nothing; a few providers still prompt for or block some actions | Do not rely on the tool to stop a step. The go-ahead you give is the gate. |
 
-Members run in your session's mode. You can ask for one member to be supervised, in the request or in your roster. That makes it pause for your approval; it does not make it read-only. The skill keeps auditors read-only through their brief and checks afterwards that nothing changed.
+Members run in your session's mode. You can ask for one member to be supervised, in the request or in your roster. That makes it pause for your approval; it does not make it read-only. The skill keeps auditors read-only through their brief and checks afterwards that nothing changed, apart from files your project ignores, which that check cannot see.
 
 Providers differ. T3 Code's [permission modes page](https://github.com/pingdotgg/t3code/blob/main/docs/user/permission-modes.md) notes, for example, that OpenCode has no Auto mode and asks as it does when supervised, and that Antigravity may still prompt in Full access.
 
@@ -119,7 +119,7 @@ Claude Code and Codex have a `/goal` command, and in T3 Code it also works in Op
 
 ### Can I ask it something without interrupting the work?
 
-Yes, with a side question. In Claude Code, `/btw` answers from what is already in the conversation while the work continues. In T3 Code, `/side` or `/btw` opens a side chat. The team does not see a side question, so use an ordinary message when you want the task itself to change.
+Yes, with a side question. In Claude Code, `/btw` answers from what is already in the conversation while the work continues. In T3 Code, `/side` or `/btw` opens a [side chat](https://github.com/pingdotgg/t3code/blob/main/docs/user/thread-sidebar.md#side-chats). The team does not see a side question, so use an ordinary message when you want the task itself to change.
 
 ### Can it deploy without asking me?
 

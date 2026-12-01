@@ -41,7 +41,7 @@ Choosing a builder: an item is well-specified when the brief can state the exact
 
 - **The most capable models can draw on paid credits.** Being available is not permission to spend: use a frontier model only for the hardest work and only within spending the user has already allowed. If a roster member needs spending permission the user has not given, ask for it in the mandate message; without it, treat that member as missing and do not substitute another model unless the roster or the user allows one. Running the roster's ordinary members is covered by the user asking for the team.
 - **An auditor that shares a model with the builder** is still useful because it starts fresh, but the independent view comes from the other providers. Give it the focus the others were not given.
-- **The top effort settings are slow.** They are the usual reason an audit runs long. Go above the example's settings only on evidence that an auditor is missing things.
+- **The top effort settings are slow.** They are the usual reason an audit runs long. This is a note for whoever edits the roster: write a higher setting into it only on evidence that an auditor is missing things. A coordinator does not raise a setting on its own (see "How to read it").
 
 ## What has been seen so far
 
