@@ -109,7 +109,7 @@ skills/model-sommelier/
   references/provider-*.md      one file per provider: tier map, effort names, runtime controls
   references/adding-a-provider.md
   references/t3-code.md         how T3 Code spells the controls, and what each provider's child sees
-  references/routing-evals.json 68 routing scenarios for testing a change
+  references/routing-evals.json 70 routing scenarios for testing a change
   assets/agents/<runtime>/      worker profiles
   scripts/register.py           profile registration and bundle validation
 skills/team-up/                 the second skill; see docs/team-up.md

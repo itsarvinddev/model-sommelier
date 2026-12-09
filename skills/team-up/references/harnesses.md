@@ -1,6 +1,6 @@
 # What this session can start
 
-The team you can field depends on the tools this session has. Work out which case you are in, then follow it. Where the session's own instructions say something different about its tools, they win over this file: tool names and parameters change, and the notes here were last checked on 2026-11-28 (sections 7 to 9, and the notes on fallback models, on 2026-11-29; the notes on tool servers and on Claude models under Antigravity on 2026-12-01).
+The team you can field depends on the tools this session has. Work out which case you are in, then follow it. Where the session's own instructions say something different about its tools, they win over this file: tool names and parameters change, and the notes here were last checked on 2026-11-28 (sections 7 to 9, and the notes on fallback models, on 2026-11-29; tool servers and Claude models under Antigravity on 2026-12-01; harness enforcement limits and global instruction loading on 2026-12-09).
 
 ## Contents
 
@@ -35,6 +35,7 @@ Signs: a tool that starts a child task on a named provider and model, and a tool
 - Members on your own provider with no special needs can use your native subagent tool.
 - Count a member by its model, not by the provider name it is started under. In T3 Code the `antigravity` provider can list Claude models as well as Gemini ones, and a Claude model started there is not an auditor from another provider for work a Claude model built.
 - A child inherits the tool servers (MCP) the session and the machine are configured with, on every provider. Some can send mail, deploy or change live data, and the mandate does not reach a member unless the brief carries it. The briefs in [briefs.md](briefs.md) tell members to leave those servers alone; name one in a brief only when the item needs it and the mandate covers what it does.
+- Do not assume a child loads your global instruction files. Different harnesses read different filenames (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`), and T3 Code runs Antigravity with a private `GEMINI_HOME` profile that skips global `AGENTS.md`. Keep repository guardrails in the repo root and copy the rules that matter for each piece directly into its brief.
 - A provider that is out of usage fails the child with the provider's own message (seen for Antigravity: "Individual quota reached", with the time until it resets). That member is missing until then; SKILL.md says how to carry on.
 
 ## 2. Subagents of your own provider only
@@ -82,6 +83,19 @@ A member that hangs produces no completion event, so a coordinator that only wai
 - **Anywhere.** State the time budget in every brief and ask the member to hand back what it has when the time is spent. If the harness has no timer at all, say in the one-line wait note when you expect to be back, so the user knows that a longer silence means a stall.
 
 These tool names were read from each runtime on the date above. Check them against the session's own tool list before relying on one.
+
+What each harness actually enforces versus what depends on the coordinator or prompt:
+
+| Harness | Turn or timeout cap | Read-only isolation | Spend ceiling |
+| --- | --- | --- | --- |
+| T3 Code (`delegate_task`) | Coordinator-enforced (`schedule_task` + `task_cancel`) | Prompt + post-audit git fingerprint | None in skill |
+| Claude Code (native Agent) | Native `maxTurns` on agent profile | Tool allowlist on read-only profiles | None in skill |
+| Codex (`spawn_agent`) | Coordinator-enforced (`wait_agent` + `interrupt_agent`) | Prompt + git check (inherits sandbox) | None in skill |
+| Antigravity (`invoke_subagent`) | Coordinator-enforced (`schedule` + `manage_task`) | Built-in `research` sandbox; prompt on custom profiles | None in skill |
+| Gemini CLI (`invoke_agent`) | Native `max_turns` and `timeout_mins` on agent profile | Tool allowlist on read-only profiles | None in skill |
+
+- **Coordinator timers are not independent kill-switches.** Where a harness has no native turn or timeout cap, stopping a runaway member depends on the coordinator waking up and cancelling it. Use native caps wherever the runtime offers them.
+- **Spend limits live outside the skill.** Neither `team-up` nor `model-sommelier` can enforce dollar or token ceilings. Set budgets or alerts in each provider's billing console, and note that some providers distinguish alerts from enforced limits or document an enforcement delay.
 
 A member stopped at its deadline is handled as a missing one: use what it produced, carry on, and say so in the wait note and the report.
 

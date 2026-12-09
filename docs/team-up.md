@@ -80,7 +80,7 @@ skills/team-up/
   references/roster.md        the roster format, with an example
   references/briefs.md        briefs for builders, auditors and the re-check
   references/source-notes.md  the measurements and vendor guidance behind the rules
-  references/evals.json       39 scenarios for testing a change
+  references/evals.json       43 scenarios for testing a change
 ```
 
 ## FAQ
@@ -161,7 +161,9 @@ They answer different questions. team-up decides which provider plays which role
 - A cross-provider audit catches more than a same-model review, and it still misses things. Work that has never run against the real case is reported as tested, not proven.
 - A team costs more than a single agent: Anthropic measured about fifteen times the tokens of a chat for its multi-agent system. The size table exists so small work does not pay for one.
 - The handling of `/goal` follows the tools' documentation. It has not yet been tried in a team run.
-- The time budgets and the wake-up for a stalled member depend on what your agent tool offers. Where it has no timer, the skill says when to expect it back so a long silence is visible.
+- The time budgets and the wake-up for a stalled member depend on what your agent tool offers. In Claude Code and Gemini CLI, bundled profiles set native turn or timeout caps; in T3 Code, Codex and Antigravity, deadlines rely on the coordinator waking up and cancelling a member rather than an independent runtime kill-switch. Where a tool has no timer at all, the skill says when to expect it back so a long silence is visible.
+- Neither skill can enforce API dollar or token ceilings. Set spend alerts or limits in each provider's billing console, and note that providers can distinguish alerts from enforced caps or have an enforcement delay.
+- Different agent tools read different global instruction filenames (and Antigravity inside T3 Code uses a private profile that skips global `AGENTS.md`). Keep repository guardrails in the repository root so every tool can read them, and rely on team-up's briefs to carry the rules that matter for each piece.
 
 ## Resources
 
@@ -170,7 +172,7 @@ The rules come from three places: measurements of real sessions run under an ear
 - Anthropic: [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices), [Prompting Claude Fable 5.2](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2), [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents), [How we built our multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system), [Claude Code agent teams](https://code.claude.com/docs/en/agent-teams), [Claude Code subagents](https://code.claude.com/docs/en/sub-agents)
 - OpenAI: [A practical guide to building agents](https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/), [Guardrails and human review](https://developers.openai.com/api/docs/guides/agents/guardrails-approvals), [Agents SDK: human in the loop](https://openai.github.io/openai-agents-python/human_in_the_loop), [Codex subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents.md)
 - Google: [Antigravity teamwork](https://antigravity.google/docs/teamwork), [Antigravity permissions](https://antigravity.google/docs/permissions), [Agent Development Kit: tool confirmation](https://adk.dev/tools-custom/confirmation/)
-- Practitioner reports: [Parallel coding agents on one MacBook with T3 Code](https://smaje.net/blog/t3-code-macbook-setup) (Harry Smaje), [Several Models in One App](https://gildhq.com/research/t3-code-multi-model) (GILD), [T3 Code: build AI agent teams with all frontier models](https://x.com/0xCodez/article/2124586834072330269) (0xCodez)
+- Practitioner reports: [Parallel coding agents on one MacBook with T3 Code](https://smaje.net/blog/t3-code-macbook-setup) (Harry Smaje), [Several Models in One App](https://gildhq.com/research/t3-code-multi-model) (GILD), [T3 Code: build AI agent teams with all frontier models](https://x.com/0xCodez/article/2124586834072330269) (0xCodez), [GPT-6.2 Is Destroying Your Codebase](https://www.youtube.com/watch?v=z2m8RI1upl4) (Theo - t3.gg)
 - T3 Code: [t3.codes](https://t3.codes), the [source](https://github.com/pingdotgg/t3code), [Subagents and delegation](https://github.com/pingdotgg/t3code/blob/main/docs/user/subagents.md), [Permission modes](https://github.com/pingdotgg/t3code/blob/main/docs/user/permission-modes.md), [MCP servers and skills](https://github.com/pingdotgg/t3code/blob/main/docs/user/tools.md), [Goals](https://github.com/pingdotgg/t3code/blob/main/docs/user/composer.md#goals), and the provider pages for [Antigravity](https://github.com/pingdotgg/t3code/blob/main/docs/user/providers-antigravity.md) and [OpenCode](https://github.com/pingdotgg/t3code/blob/main/docs/user/providers-opencode.md)
 - Harness commands: [Claude Code `/goal`](https://code.claude.com/docs/en/goal.md), [Claude Code side questions](https://code.claude.com/docs/en/interactive-mode.md), [Codex goals](https://learn.chatgpt.com/use-cases/follow-goals)
 - Skill format: [Agent Skills best practices](https://agentskills.io/skill-creation/best-practices), [Claude skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices)

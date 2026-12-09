@@ -13,11 +13,12 @@ Three or four paragraphs is normal.
 1. What every brief carries
 2. Builder brief
 3. Builder brief for a shared checkout
-4. Handing over material
-5. Auditor brief
-6. Re-check brief
-7. Notes on wording
-8. Reading what comes back
+4. Fix-pass brief
+5. Handing over material
+6. Auditor brief
+7. Re-check brief
+8. Notes on wording
+9. Reading what comes back
 
 ## What every brief carries
 
@@ -31,7 +32,9 @@ Three or four paragraphs is normal.
   and a subtle one that is right, name which is which.
 - **Limits.** Files it may touch, things it must not change, what the user
   has and has not approved, and the project rules that matter for this
-  piece (the member may not have read the project's instruction files).
+  piece (different harnesses read different instruction filenames and some
+  run with a private profile that skips global files such as
+  `~/.agents/AGENTS.md`).
   Also that the member does the work itself and starts no agents of its
   own: many tools give a member the same delegation tools you have. And
   that it leaves connected tool servers alone unless the brief names one:
@@ -54,10 +57,14 @@ Done when: <the observable result; which tests must exist and pass>
 Known: <what is already established or ruled out>
 The hard part: <the trap, the subtle case, the thing a quick fix gets wrong>
 You own: <files or folders>. Do not edit anything else; other people are
-  working in the rest of the repository.
+  working in the rest of the repository. Do not modify migrations, schema
+  definitions, i18n/locale files, lockfiles or unrelated adapters unless
+  they are explicitly listed here.
 Project rules that apply here: <the few that matter for this piece>
-Checks: run only the tests for the files you change while you work. The
-  coordinator runs the full check.
+Checks: run only the tests for the files you change while you work. Keep
+  unit tests targeted to the behaviour you changed; do not generate
+  exhaustive fuzz or permutation suites unless this brief asks for them.
+  The coordinator runs the full check.
 Commands: read, search and edit freely inside your files, and run tests,
   the type check and the formatter. Other commands the coordinator has
   checked and confirmed are entirely local: <commands, or "none">. Do not
@@ -78,9 +85,10 @@ Shared machine: the machine's ports, local databases, caches and
   need none of these">. A database named here is yours to reset for
   those tests. Do not reset, migrate or empty any other local database,
   and do not stop a process or container you did not start.
-Scope: do only this item, and do it yourself: do not start other agents or
-  subagents. If you notice something else worth fixing, leave it and list
-  it under "Noticed, not changed" in your report.
+Scope: solve only this item with the smallest clean diff, and do it
+  yourself: do not start other agents or subagents. If you notice something
+  else worth fixing, leave it and list it under "Noticed, not changed" in
+  your report.
 Time: about <N> minutes. If you are not done by then, stop and send back
   what you have, marked partial, with what remains.
 Stop and ask instead of guessing if: the task needs a product decision, a
@@ -120,6 +128,39 @@ Send back: what you changed and why, what you verified and how, anything
   you need changed in a frozen file, and anything you are unsure about.
 ```
 
+## Fix-pass brief
+
+Use this when a large verified fix from the audit goes back to the builder
+that wrote the piece. Send only the findings the coordinator has confirmed
+and accepted, never the raw auditor report.
+
+```text
+These are coordinator-verified findings from the audit. Fix only the items
+  listed below; ignore anything not listed here.
+Findings to fix:
+1. <file:line — concrete failure and smallest required correction>
+<add remaining verified items>
+You own: <files>. Keep each fix minimal. Do not refactor untouched code,
+  generate exhaustive test matrices beyond a test that fails without each
+  fix, or modify migrations, schema definitions, i18n/locale files,
+  lockfiles or unrelated adapters unless explicitly named above.
+Push back instead of complying blindly: if a finding turns out to be wrong,
+  out of scope, or requires rewriting an unrelated module or roughly
+  doubling the diff, stop and report why to the coordinator instead of
+  forcing a fix.
+Scope: do it yourself; do not start other agents or subagents. Leave
+  connected tool servers alone unless named above.
+Checks: run only the tests for the files you change. Add a test that fails
+  without each behaviour-changing fix.
+Time: about <N> minutes. If you are not done by then, stop and send back
+  what you have, marked partial, with what remains.
+<If committing is covered and the builder owns a branch: Commit your fixes
+  locally on your branch. Otherwise: Leave your changes uncommitted.> Do
+  not push, deploy or open a pull request.
+Send back: what you changed per finding, the test that fails without each
+  fix, and any finding you pushed back on with the evidence.
+```
+
 ## Handing over material
 
 - Put the files a member needs (samples, specifications, captured responses)
@@ -148,20 +189,37 @@ Already known, so look for something else: <problems you already know
   about and are fixing; "nothing yet" otherwise>
 Do not read the other auditors' reports in <report folder>; we want your
   view without theirs.
-Work from the code only. <If stored data matters: made-up example rows that
-  mirror the real shapes, never real records.>
-For each finding give: the exact file and line, the concrete inputs or
-  state that make it go wrong, what goes wrong, and whether you proved it
-  (how) or only suspect it.
+Work from the code only. Read unchanged callers and contracts as needed to
+  verify regressions, but report only defects caused or exposed by this
+  change. <If stored data matters: made-up example rows that mirror the
+  real shapes, never real records.>
+The project's static checks (tests, type check, lint and formatting, where
+  configured) already passed. Do not flag formatting, naming or lint nits,
+  unsolicited refactors of untouched code, extra migrations or i18n edits,
+  or exhaustive hypothetical test matrices.
+Only report an actionable finding when you can give: the exact file and
+  line, a concrete execution path under realistic inputs or state that goes
+  wrong, what fails, the smallest fix required, and how you verified it
+  from the code or a check. Skip theoretical, "just in case", or extreme
+  synthetic edge cases that no real caller hits.
 Label each finding. Important: it makes the result wrong for a real user
   or caller, loses, leaks or corrupts data, breaks the build, or misses a
   stated requirement. Minor: anything else. Put problems that were already
   there before this change in a separate list, unless this change exposes
   one or relies on it: then it is important.
+Report at most 5 detailed findings, sorted by severity. If more than 5
+  confirmed Important defects exist, add a short one-line list of the
+  remaining locations and failures after the top 5 so serious bugs are not
+  hidden. Put any unverified or suspected concern in a separate short
+  "Unverified concerns" note (with why you suspect it) rather than mixing
+  it into actionable findings.
+If no finding meets this bar, respond with "No actionable findings" (do
+  not invent feedback to appear thorough).
 Time: about <N> minutes. Lead with the important findings. If the time
   runs out, stop and send what you have, and list the files or areas you
   did not get to.
-Say also what you checked and found correct, so we know what was covered.
+In all cases, say what you checked and found correct, so we know what was
+  covered.
 Write your report to <report folder>/<your model or role>.md.
 ```
 
@@ -188,8 +246,10 @@ Check two things for each: does the fix remove the problem, and does it
 Time: about <N> minutes. If the time runs out, send what you have and say
   which fixes you did not get to.
 Answer per fix with: fixed or not fixed, and anything the fix broke (file,
-  line, inputs, what goes wrong, proved or suspected). If something is
-  wrong, say exactly what the repair is. Nothing else.
+  line, realistic inputs, what goes wrong, proved or suspected). Skip
+  style nits and speculative edge cases. If something is wrong, say
+  exactly what the smallest repair is. If every fix holds up, answer
+  "Fixed; no actionable issues found." Nothing else.
 Write your report to <report folder>/recheck.md.
 ```
 
@@ -216,8 +276,10 @@ is missing); whether the tests would actually fail if the code were wrong.
   application code" and it runs.
 - **Do not hand over your conclusion.** An auditor told what you think is
   wrong tends to confirm it. Give the intent and the code, and let it look.
-- **Ask for proven and suspected to be marked apart.** Otherwise a guess and
-  a demonstrated failure read the same in the report.
+- **Ask for proven and suspected to be marked apart, and permit a clean
+  pass.** Otherwise a guess and a demonstrated failure read the same in the
+  report, and thorough models at higher reasoning effort tend to pad a
+  clean review with speculative edge cases.
 - **No private data in a brief** to another provider: no real names, emails,
   keys or customer records. Counts and shapes are fine.
 - **Tell the re-check what the audit found.** It reviews the qualifying

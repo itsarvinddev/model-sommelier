@@ -1,6 +1,6 @@
 # OpenAI models (ChatGPT and Codex)
 
-Read when the session can start OpenAI workers: Codex CLI, the Codex IDE extension, Codex or Work in the ChatGPT desktop app, or a delegation tool that lists an OpenAI or Codex provider. Model facts checked 2026-11-28; recheck after a model or product release instead of browsing for every task.
+Read when the session can start OpenAI workers: Codex CLI, the Codex IDE extension, Codex or Work in the ChatGPT desktop app, or a delegation tool that lists an OpenAI or Codex provider. Model facts checked 2026-11-28 (review-precision and effort guidance rechecked 2026-12-09); recheck after a model or product release instead of browsing for every task.
 
 ## Tier map
 
@@ -13,7 +13,7 @@ Read when the session can start OpenAI workers: Codex CLI, the Codex IDE extensi
 
 - Unclear substantial work: Sol `medium`. That is OpenAI's own starting point for most workflows; starting on Astra is the capability-first alternative and a spend decision for the user.
 - GPT-6.1 Terra (`gpt-6.1-terra`) at `medium` is a cheaper `standard` option when the work is driven by screenshots, charts or computer use, and for focused fixes that are easy to verify. OpenAI's selection guide recommends it for interpreting visual information, yet its own strengths table ranks Astra and Sol above Terra for every kind of work, visual included. So start on Terra where a visual result is easy to check, and move to Sol when it falls short.
-- Earlier generations a picker may still list (`gpt-6.1-sol`, `gpt-6-astra`) sit in the same tier as their successors. Use one only when the user or a roster names it.
+- Earlier generations a picker may still list (`gpt-6.1-sol`, `gpt-6-astra`) sit in the same tier as their successors and remain available (not deprecated). Use one only when the user or a roster names it—for example, if a user prefers `gpt-6.1-sol` as a quieter code-review alternative.
 - Effort names in Codex configuration: `low`, `medium`, `high`, `xhigh`, `max`, `ultra`. Luna has no `ultra`. The app labels them Light, Medium, High, Extra High, Max and Ultra. The API has no `ultra` and adds `none` on Terra and Luna.
 - OpenAI's ladder differs from the general rule in one place: it puts Luna `xhigh` below Terra and Sol `xhigh` below Astra `low`, so one step past `high` on the cheaper model is a documented option before the next tier. Compare both on the actual task and keep the lightest setting that meets the quality bar.
 - Match effort to the depth of the investigation: a quick survey fits `medium`; tracing one suspected cause across several systems can need `high`; several interacting causes can need `xhigh`.
@@ -64,6 +64,7 @@ Subagent workflows use more tokens than a comparable single-agent run, and highe
 - Say what counts as finished and where the work must be exhaustive.
 - For visual or interactive results, have the worker check the output at the size people will see it and try the actions it is meant to support.
 - On a shared machine, tell each worker to limit how many builds or tests it runs at once, and to stop the background jobs and remove the temporary files it created.
+- For code reviews—especially at `high` or `xhigh` effort—state the precision bar explicitly: require a concrete failure path under realistic inputs, skip style nits and hypothetical edge cases, cap findings, and allow a clean pass ("No actionable findings"). GPT-6.2 Sol and Astra can otherwise over-report speculative concerns; if reviews stay noisy, tighten the brief or step effort down (to `high` or `medium`) rather than escalating further, or suggest `gpt-6.1-sol` for the user to approve.
 
 ## Direct API use
 
