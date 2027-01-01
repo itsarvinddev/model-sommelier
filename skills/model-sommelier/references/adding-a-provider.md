@@ -1,25 +1,30 @@
-# Routing on a provider without a file, and adding one
+# Route an unfamiliar model
 
-## Routing now, without a provider file
+No file, profile installation or model-name convention is required to use a new provider.
 
-When the session's worker models come from a provider this skill has no file for:
+1. Start with the **launch tool's** visible choices, per-model controls, limits and permissions. Keep exact IDs including gateway prefixes and distinguish provider instances. Resolve user pins before ranking open choices. For list-only requests, show what is known and mark incomplete results.
+2. Check hard requirements such as input type, context, tool access, output format, data location, plan and checkout. Unknown support for a required feature needs confirmation. Avoid sending user data or starting a paid trial to find out.
+3. Prefer successful local examples of similar work, then official model descriptions and supported defaults. An extraction specialist can fit light work, a coding generalist standard work and a proven complex reasoning model demanding work. A single generalist can cover several tiers. Use effort to address missing depth only if the model supports it. Cost, release number and names such as “Pro” are insufficient evidence of quality.
+4. If all you know is an ID, honor a usable explicit selection. For automatic selection prefer a suitable known or inherited route within scope. If none is known, describe the uncertainty and offer the eligible choices. For a low-risk, well-checked task an authorized default can be tried with a clear acceptance test. Never invent missing controls or assume an unidentified backend supplies independent review.
+5. State any provisional mapping once. Report actual checks and observed settings where available. Stop on a refused pin and offer a valid alternative for approval. Reconsider an open choice only within existing authorization.
 
-1. List the models and effort settings the runtime actually offers, from its model picker, its delegation tool's schema, or its documentation. Do not guess identifiers.
-2. Place each model in a tier by what its vendor says it is for and by its price relative to its siblings: the cheap high-volume model is `light`, the everyday model is `standard` or `strong`, and the most capable and most expensive one is `frontier`. A provider with three models leaves one tier to effort: reach `strong` by raising effort on the everyday model.
-3. Start each tier at the vendor's default effort, and apply the escalation rules in SKILL.md unchanged.
-4. Tell the user once that the mapping is your own reading and not a checked provider file, and name the models you chose.
+For example, one local model exposes text and tools, another handles images but cannot edit. The first can own a tested code change. The second can extract screenshot observations for it if both routes are approved. Neither choice implies a universal tier ranking.
 
-## Adding a provider file
+## When the task is an API integration
 
-A provider is one file plus optional profiles. Nothing in SKILL.md changes except one table row.
+Only when building or debugging an authorized application integration, use its configured client and account scope to obtain current metadata. Runtime delegation still requires a route from the host. A worker inventory request alone needs no network calls to vendors.
 
-1. Create `references/provider-<name>.md`. Avoid a bare name such as `claude.md`, `gemini.md` or `agents.md`: on case-insensitive file systems an agent runtime can mistake it for its own instruction file.
-2. Give it the same sections as the existing provider files:
-   - **Tier map**: one row per tier with the model, its exact identifier, the starting effort and the next step. State the starting point for unclear substantial work, the provider's effort names, and any place the vendor's own ladder differs from the general escalation rule.
-   - **Controls**: how this runtime starts a worker, how model and effort are set for one worker (a per-call parameter, a profile that pins them, or neither), the order of precedence, the built-in agents to fall back on, and how to inspect the settings that actually took effect.
-   - **Billing boundaries**: which models or modes can draw on paid credits, and what must not be enabled as a side effect.
-   - **Direct API use**, only if it differs from the runtime guidance.
-3. Take every model fact from the vendor's current documentation or the runtime itself, and put the date checked at the top. Record sources and dated prices in `source-notes.md`, not in the provider file.
-4. If the runtime supports agent definition files, add `economy-reader`, `economy-analyst` and `economy-worker` under `assets/agents/<runtime>/` in that runtime's format, then add the runtime to the table in `scripts/register.py` and to its validator.
-5. Add the row to the table in SKILL.md, and add routing cases for the provider to `routing-evals.json`: at least a trivial task kept direct, a `light` extraction, an escalation by effort, an escalation by tier, and a spend boundary.
-6. Run `python3 scripts/register.py --validate` and the script's tests, then try the routing cases with the provider's own models. Different models read the same instruction differently, so check the weakest model that will act as coordinator.
+| API | Discovery contract |
+| --- | --- |
+| [Claude models](https://platform.claude.com/docs/en/api/models/list) | Follow `has_more` with `after_id` set to the prior `last_id`. Inspect returned `capabilities` when present. |
+| [OpenAI models](https://developers.openai.com/api/reference/resources/models/methods/list) | Follow `has_more` with `after` set to `last_id`, keeping sort order. A model ID and owner alone do not specify available tools or effort levels. |
+| [Gemini models](https://aistudio.google.com/api-reference/models/list-models) | Follow `nextPageToken` as `pageToken` with other parameters unchanged. Check `supportedGenerationMethods` and token limits. |
+| [DeepSeek models](https://api-docs.deepseek.com/api/list-models/) | Read the returned `data` array. Inspect optional modalities, `effort.supported_levels`, `effort.default_level` and `api_capabilities` per protocol. |
+
+Test with local fixtures covering repeated IDs, missing metadata, partial pages and a changed selection. Stop on a repeated cursor or conflicting response and report incomplete coverage. Do not infer missing capabilities from vendor branding or forward credentials to another endpoint.
+
+## Add maintained guidance
+
+When repeated use warrants it, add `references/provider-<name>.md` and link it from `SKILL.md`. Document the checked date, exact IDs as examples, supported inputs, useful starting points and exceptions, runtime controls and precedence, verification and billing boundaries. Keep SDK parameters separate from host settings. Link the primary sources in `source-notes.md`.
+
+Add cases to `routing-evals.json` for routine work, an explicit selection, an unsupported option, effort and capability changes, and an access limit. A runtime with installable worker definitions may also need profiles in `assets/agents/<runtime>/`, registration support and tests. A vendor reachable through an existing gateway needs no invented runtime. Run `python3 scripts/register.py --validate` and the registration tests before behavioral checks.

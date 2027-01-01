@@ -1,47 +1,42 @@
 # Routing inside T3 Code
 
-Read when the session runs in T3 Code: it has a `delegate_task` tool that starts a child on a named provider and model, and an `orchestrator_capabilities` tool that lists them. The tier maps stay in the provider files; this file says how T3 Code spells the controls and where its behaviour differs from each provider's own runtime. Checked 2026-12-01 against T3 Code 0.1.13. The session's own instructions about its tools win over this file.
+The running host decides which tools and settings are available. This guide applies to any listed provider.
 
-## Which tool starts the worker
+## Find the launch path
 
-- A worker on the session's own provider, at settings the native subagent tool can express: use the native tool and the registered `economy-*` profile, as the provider file describes.
-- A worker on another provider, or one that needs its own checkout: `delegate_task`. Moving work to another provider is still the user's choice (see SKILL.md), so this applies when they, a project rule or a roster ask for it.
+- Use native subagents for same-provider assignments they support when the host directs it. Check their own picker, profiles or `list_agent_models` where available. Their selection can differ from the broker's.
+- Use `delegate_task` where required, including other providers, separate checkouts, background tasks or user-specified settings. Follow current rules for reviews, follow-ups and completion. Never work around an unavailable requested target by launching a provider CLI.
+- Before the first broker launch, reuse `orchestrator_capabilities` from this thread or call it once. If `team-up` already did this, use that result and any local additions. Follow host limits on subsequent calls, such as after an error or user-named provider change. Prefer an unfiltered catalog for general routing. Reserve `search` for a targeted lookup where permitted.
 
-## Controls on `delegate_task`
+Track tool, `providerInstanceId` and exact model `id` together. Inspect all instances, even those with the same `driverKind`. Filter on `canRunChildTask`, `canRunCrossProviderChildTask` for cross-provider work, `constraints`, allowed `runtimeModes` and the assignment's requirements. A disabled instance can list models. Favorites are preferences among eligible routes. Use vendor guidance for the underlying model and the selected instance's schema for controls. Two gateways serving the same model do not give independent model judgments.
 
-Call `orchestrator_capabilities` once and use the identifiers and option names it returns. The model goes in `target.model`, the effort in `target.options`.
+## Expand a local T3 shortlist
 
-| Provider in the listing | Tier models as listed | Effort option | Values seen |
-| --- | --- | --- | --- |
-| `claudeAgent` | `claude-haiku-5-5`, `claude-sonnet-5-5`, `claude-opus-5-5`, `claude-fable-5-2` | `effort` | `low`, `medium`, `high`, `xhigh`, `max`, `ultrathink` |
-| `codex` | `gpt-6-luna`, `gpt-6.2-sol`, `gpt-6.1-terra`, `gpt-6.2-astra` | `reasoningEffort` | `low`, `medium`, `high`, `xhigh`, `max`, `ultra` (no `ultra` on Luna) |
-| `antigravity` | `gemini-4-hydrogen`, `gemini-4-neon`, `gemini-4-carbon` | `thought_level` | `low`, `medium`, `high`, and `xhigh` on some models |
-| `opencode` | whatever the user has configured | `variant` | differs per model |
+Use the [read-only helper](../scripts/t3_catalog.py) for **unfiltered local** capabilities with omissions, favorites or an inherited model. T3 can pin legacy entries in the live list. Prefer a full live inventory with lifecycle data where supported. Skip local matching for remote environments, searches or an uncertain data directory. Search counts apply only to the matches.
 
-- **Always pass the effort.** The listing reports the options a child inherits from the session (`inheritedOptions`) and a default per model, and that default is not always the provider's own: the Codex models listed `low`. Which of the two an omitted option falls back to was not tested, so do not leave it out; either one can silently change the tier.
-- The provider file's rule on levels above `high` covers `ultra` and `ultrathink` too. `fastMode`, `ultracode` and a `priority` service tier are paid or multi-agent modes: leave them off unless the user asks.
-- Some listed models take no effort option at all (the Antigravity orchestrator models). Start them as they are and say so once.
-- The listing is not a guarantee. A model it shows can still be refused when the child starts, and a model it omits may be found with the listing's search. Treat a refusal as a missing route and report it once.
-- The `antigravity` provider can also list Claude models. A Claude model reached through Antigravity is a Claude model for tier, price and independence; only the harness around it differs.
+With Python 3.9+ and local reads available, run `python3 "<skill-directory>/scripts/t3_catalog.py" --unfiltered` from the installed skill. Supply JSON on stdin from the existing result. Include eligible instances, every listed ID in order, any `favorite` flags and the inherited instance when present. The input can look like this.
 
-## What each provider's child can see
+```json
+{"inheritedProviderInstanceId":"studio-2","providers":[{"providerInstanceId":"studio-2","driverKind":"studio","canRunChildTask":true,"constraints":[],"models":[{"id":"lab/current","favorite":true}],"omittedModels":1}]}
+```
 
-T3 Code starts each provider's own agent, so a child sees what that agent loads on this machine. Observed with one probe per provider:
+- Keep live controls and permissions. Mark `additionalModels` as snapshot candidates, match by instance and retain provider warnings. Show selectable reasoning levels and reported defaults. Use `role: "reasoning"` as metadata only. Pass the exact option ID and typed value for an authorized launch. With `optionsUnknown`, never assume an unverified control.
+- Hide `isLegacy` entries and zero-based `listedLegacyIndexes` in the original live list before merging or numbering. `hiddenLegacy` counts both listed and recovered legacy entries. Keep `unresolved` separate and report its reason. Page long results in memory.
+- On “Show legacy”, reuse the same input with `--include-legacy`. Mark legacy entries and append choices without changing existing numbers. For an exact user or roster pin, look up that ID only in the expanded result. Never choose legacy automatically or use it to retry a refusal.
+- The helper checks provider identity, listed IDs, order and omission count. It skips retained, incomplete or over-24-hour snapshots. Workspace models can differ. If matching fails, keep the live list and label unknown status and gaps. Do not infer lifecycle from a model name.
+- Use `--local` for a requested machine inventory only. It lacks project permissions. Do not persist the catalog, dump settings or turn a machine-only entry into a launch route.
 
-| Provider | Skills | `economy-*` profiles |
-| --- | --- | --- |
-| Claude | yes | yes, once registered for `claude-code` |
-| Codex | yes | yes, once registered for `codex` |
-| Antigravity | from `~/.gemini/config/skills`, not from `~/.agents/skills` | only when registered with `--runtime antigravity --t3-code` |
-| OpenCode | yes, from `~/.claude/skills` and its own skills folder | none: this skill ships no OpenCode profiles |
+## Build a target
 
-T3 Code runs Antigravity with a private profile in place of `~/.gemini` (`GEMINI_HOME` points into `~/.t3/userdata/providers/antigravity/`). That profile links its skills folder to `~/.gemini/config/skills` and has its own `config/agents`, so skills in `~/.agents/skills` and profiles in `~/.gemini/config/agents` are not loaded there. [installing.md](installing.md) has the commands. The same isolation applies to global instruction files: do not assume any provider's child loads `~/.agents/AGENTS.md` (or another runtime's global rules). Keep project rules in the repository root and copy consequential constraints directly into the worker's assignment, as SKILL.md requires.
+1. Set `target.providerInstanceId` and `target.model` to the selected IDs. Preserve version, slash prefixes and punctuation. Labels and driver names may be ambiguous.
+2. Build `target.options` from that model's option `id` and allowed `values`, preserving strings and booleans. Set an intended effort explicitly when supported. Possible names include `effort`, `reasoningEffort`, `thought_level` and `variant`. Even the same vendor can use different names across hosts. Do not copy `inheritedOptions` wholesale. Account for inheritance and the host's documented reset behavior if inherited paid options would violate a limit.
+3. If effort is fixed, omit the field and disclose the limit. If the user requires a setting the selected route cannot represent, do not dispatch that assignment until resolved. Do not silently promote to a premium mode.
+4. Requested supervision belongs in the top-level `runtimeMode` within parent permissions. Use native `isolation: "worktree"` if a separate checkout is required. A fresh child sees the task and the checkout it was given. Include essential project rules, exact inputs and a reachable change set. Do not rely on parent history, local uncommitted changes or a globally installed skill.
 
-T3 Code documents these parts itself: [subagents and delegation](https://github.com/pingdotgg/t3code/blob/main/docs/user/subagents.md), [Antigravity](https://github.com/pingdotgg/t3code/blob/main/docs/user/providers-antigravity.md), [MCP servers and skills](https://github.com/pingdotgg/t3code/blob/main/docs/user/tools.md) and [permission modes](https://github.com/pingdotgg/t3code/blob/main/docs/user/permission-modes.md).
+For example, if the chosen instance lists `variant` with values `low` and `high`, a request for high maps to `target.options.variant` with string value `high`. On a different instance inspect the model again, even if the display label is identical. A task brief is not a model selector.
 
-A child that lacks the profiles still works from a complete assignment. Models reached only through OpenCode are outside this skill's tier maps: use one when the user or a roster names it, at the setting they give.
+## Verify
 
-## Requested and observed
+Treat `model` as requested and `executedModel` as observed only when populated. Check returned settings and results, and label missing evidence unknown. If a job fails, explain the reason once. Preserve explicit pins and respect host restrictions on retries and alternatives. A quota failure is a resource limit.
 
-- A finished task reports `model` (requested) and `executedModel` (what ran). `executedModel` was filled in for Claude and Codex children and empty for Antigravity and OpenCode children.
-- A provider that is out of usage fails the child with the provider's own message; one Antigravity child ended that way with "Individual quota reached". Report it once and continue on a route the user has allowed. Do not move the work to another provider on your own.
+A worker can load different profiles and global rules from its coordinator. T3 can use a private Antigravity `GEMINI_HOME`. See [installation](installing.md) for profile setup. Give each worker a self-contained assignment with the relevant constraints.

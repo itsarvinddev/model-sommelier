@@ -486,18 +486,40 @@ class RegistrationTests(unittest.TestCase):
             return register.validate_bundle(self.source)
 
     def test_valid_complete_fixture_and_claude_only_external_profiles(self):
-        result = subprocess.CompletedProcess([], 0, stdout='{"success":true}', stderr="")
-        staged = []
         def inspect(command, **kwargs):
-            path = Path(command[3])
-            if path.name == "agents":
-                staged.extend(sorted(p.name for p in path.iterdir()))
-            return result
+            root = Path(command[3])
+            manifest = json.loads((root / ".claude-plugin" / "plugin.json").read_text())
+            self.assertTrue((root / manifest["skills"] / "model-sommelier" / "SKILL.md").is_file())
+            self.assertEqual(sorted(p.name for p in (root / "agents").iterdir()), sorted(register.EXPECTED_AGENTS))
+            prefix = manifest["name"] + ":"
+            provides = {"skills": [prefix + "model-sommelier"],
+                        "agents": [prefix + Path(f).stem for f in register.EXPECTED_AGENTS]}
+            return subprocess.CompletedProcess(command, 0, stdout=json.dumps({"success": True, "provides": provides}))
         with patch.object(register.shutil, "which", return_value="/mock/claude"), \
-                patch.object(register.subprocess, "run", side_effect=inspect):
+                patch.object(register.subprocess, "run", side_effect=inspect) as runner:
             ok, report = register.validate_bundle(self.source)
         self.assertTrue(ok, report)
-        self.assertEqual(staged, sorted(register.EXPECTED_AGENTS))
+        self.assertFalse(report["warnings"])
+        runner.assert_called_once()
+
+    def test_success_with_empty_or_partial_discovery_fails(self):
+        prefix = "model-sommelier-check:"
+        skill = [prefix + "model-sommelier"]
+        agents = [prefix + Path(f).stem for f in register.EXPECTED_AGENTS]
+        for provides in (None, {}, {"skills": [], "agents": agents}, {"skills": skill, "agents": agents[:-1]}):
+            with self.subTest(provides=provides):
+                output = json.dumps({"success": True, "provides": provides})
+                result = subprocess.CompletedProcess([], 0, stdout=output)
+                with patch.object(register.shutil, "which", return_value="/mock/claude"), \
+                        patch.object(register.subprocess, "run", return_value=result):
+                    ok, report = register.validate_bundle(self.source)
+                self.assertFalse(ok, report)
+                self.assertIn("did not discover", report["errors"][0])
+
+    def test_old_cli_without_discovery_fields_warns(self):
+        ok, report = self.validate_fixture()
+        self.assertTrue(ok, report)
+        self.assertTrue(any("discovery" in warning for warning in report["warnings"]))
 
     def test_runtime_cli_lifecycle_project_scope_and_conflicts(self):
         from contextlib import redirect_stdout

@@ -1,47 +1,36 @@
 # Claude models
 
-Read when the session can start Claude workers: Claude Code, the Claude Agent SDK, or a delegation tool that lists a Claude provider. Model facts checked 2026-11-28; recheck after a model or product release instead of browsing for every task.
+Checked 2027-01-01 against [model selection](https://platform.claude.com/docs/en/about-claude/models/choosing-a-model), [effort](https://platform.claude.com/docs/en/build-with-claude/effort) and [Claude Code model configuration](https://code.claude.com/docs/en/model-config). Verify backend, availability, data rules and alias resolution locally.
 
-## Tier map
+## Starting points
 
-| Tier | Model (alias) | Start | Next step |
-| --- | --- | --- | --- |
-| `light` | Haiku 5.5 (`haiku`) | `medium`; `low` for short unambiguous extraction | Sonnet `medium` |
-| `standard` | Sonnet 5.5 (`sonnet`) | `medium`; `high` for harder or longer analysis and polished artifacts | Opus `medium` |
-| `strong` | Opus 5.5 (`opus`) | `medium` | `high`, then Fable `medium` |
-| `frontier` | Fable 5.2 (`fable`) | `medium` | `high` |
-
-- Unclear substantial work: Opus `medium`.
-- A fresh latency-sensitive chat session: suggest Sonnet `low` or `medium` (Haiku for simple chat at volume). Answer a current one-shot question directly.
-- Computer use and vision-heavy loops: Opus `medium`.
-- Effort names: `low`, `medium`, `high`, `xhigh`, `max`. Claude Code's default is `medium` on all four models; API defaults differ (see [claude-api-routing.md](claude-api-routing.md)). Before a model exceeds `high`, compare the next model at `medium` or `high`. Reserve `xhigh` and `max` for explicit preferences or demonstrated benefit.
-- Raising effort helps when the model needs to think longer, call more tools or check its work more. It does not supply knowledge or skill the model lacks; that needs the next model.
-- Fable at `low` or `medium` sometimes ends a long multistep turn early by listing what remains. Give a Fable worker an explicit finished state, and treat a hand-back that lists remaining work as partial.
-
-Do not default to `opusplan`: it puts code edits on Sonnet, so measure it on the user's tasks before recommending it.
-
-## Controls in Claude Code
-
-Invoke the Agent tool with the profile, an explicit model alias (`haiku`, `sonnet`, `opus`, `fable`), an explicit `effort`, and the assignment. For example, scoped implementation uses `subagent_type: economy-worker`, `model: sonnet`, `effort: medium`. Full model IDs belong in verified agent definitions, not in Agent's `model` parameter. When a definition intentionally pins a full model ID, omit the per-call alias so it does not override that pin. Profile fields such as `omitClaudeMd` and `autoCompactWindow` are not invocation parameters.
-
-| Profile | Pins | Tools |
+| Task | Public Claude API example | Starting effort |
 | --- | --- | --- |
-| `economy-reader` | Haiku `medium`, starts without ordinary CLAUDE.md files | Read, Grep, Glob, LSP |
-| `economy-analyst` | Sonnet `medium` | Read, Grep, Glob, LSP |
-| `economy-worker` | Sonnet `medium` unless the call sets model and effort | Everything except Agent and SendMessage |
+| Light, scoped extraction, classification and routing | Haiku 5.5, `claude-haiku-5-5` | `low` for short unambiguous work, `medium` for search and tools |
+| Standard, bounded engineering, reviews and artifacts | Sonnet 5.6, `claude-sonnet-5-6` | `medium`, then `high` if coverage is weak |
+| Strong, unclear substantial tasks, difficult debugging, complex workbooks, computer use or visual loops | Opus 5.6, `claude-opus-5-6` | `medium`, then `high` |
+| Frontier, deep research, difficult migrations or sustained reasoning | Fable 5.2, `claude-fable-5-2` | `high` for hard long tasks, `medium` where measured quality holds |
 
-The reader and analyst are read-only by their tool allowlist: they cannot edit, run commands or fetch the web. If the profiles are missing, a suitable built-in agent with explicit controls is the fallback. Built-in Explore follows the main model, so pass `model: haiku` instead of assuming it is cheap. A prompt-only tool restriction is weaker than a registered reader allowlist. If `effort` is not accepted, omit it and say so once. Inspect `/tasks` for a worker's effective settings and `/effort status` for the lead.
+Supported levels on these public models run from `low` through `medium`, `high`, `xhigh` and `max`. Compare a more capable model at moderate effort before investing heavily in a smaller one. Beyond `high` seek measured benefit. For long assignments state the finished condition. A list of unfinished steps is a partial handoff.
 
-Recommend `/model` or `/effort` at a natural boundary when a main-session change would help; these recommendations do not switch the running session.
+Claude Code defaults these versions to `medium` absent overrides. The Messages API defaults Fable to `high`. Retest effort after upgrades. For a fresh, latency-sensitive chat consider Sonnet at low or medium. Answer an existing quick question directly.
 
-In an application built on the Claude Agent SDK the tier map and effort names are the same, but the controls are the ones the application defines: its agent definitions set each subagent's model, and the slash commands and built-in agents above may not exist. Work from the delegation tool the application exposes.
+## Claude Code
 
-Review commands such as `/code-review` take their own effort level, which sets how many lower-confidence findings are reported. Choose it by the risk of the change. Cloud or `ultra` review can be billed separately, so leave starting it to the user.
+Use the [Agent tool](https://code.claude.com/docs/en/sub-agents) as exposed. A per-call `model` normally takes `haiku`, `sonnet`, `opus` or `fable`. Full IDs or `inherit` belong in a verified agent definition. An invocation alias can override that definition. Omit it for a deliberate exact pin. If an alias cannot ensure a required version, say so before dispatch. A broker with an exact-ID target uses its own schema.
 
-## Billing boundaries
+| Optional profile | Default | Access |
+| --- | --- | --- |
+| `economy-reader` | Haiku medium | Read, Grep, Glob and LSP. Pass project constraints because ordinary CLAUDE.md startup loading is omitted. |
+| `economy-analyst` | Sonnet medium | Same local read tools, no web, tests or edits |
+| `economy-worker` | Sonnet medium unless overridden | Inherited tools except Agent and SendMessage, including available domain skills |
 
-Fable can require usage credits, and noninteractive requests can bill without a consent prompt. Use it only within already authorized access and billing; otherwise use Opus and disclose any material capability limit. Do not enable fast mode, credits, teams, advisors, or workflows as a side effect of reducing usage. An inherited advisor reads the whole transcript at the advisor's rate, so a Haiku worker with an advisor can cost more than Haiku alone.
+For an open assignment pass a supported `subagent_type`, alias, `effort` and brief. If profiles are absent use a compatible built-in role with explicit controls where possible. Inspect Explore's actual model before counting savings. A prompt alone cannot enforce a tool allowlist. Check `/tasks` for worker settings and `/effort status` for the lead. Reserve `/model` or `/effort` changes for the user.
 
-Haiku 5.5's prompt price tier rises above 100K total prompt tokens, cached tokens included. For large recurring prompts or correction-heavy work, compare Sonnet on completed-task quality and total observed usage.
+The Claude Agent SDK exposes the definitions and controls chosen by its application. Do not assume CLI commands, profiles or per-call overrides exist. In Claude Code a review command's own effort can change the findings threshold. Cloud or premium review and `opusplan` have separate behavior. Avoid enabling them as a routing shortcut.
 
-For forced settings, access errors, resumption and usage diagnosis, read [claude-code-runtime.md](claude-code-runtime.md).
+## Usage limits
+
+Fable can draw on usage credits, including noninteractive requests without a prompt. Without authorization use a capable allowed choice such as Opus for open work, or resolve a blocked pin. An inherited advisor can add full-transcript reads at another rate. Haiku 5.5's price changes above 100K total prompt tokens, cached input included. Use bounded reads and compare total outcomes with Sonnet for large repeated requests.
+
+For forced settings, resumption, access failures or cost spikes see [runtime diagnosis](claude-code-runtime.md). For applications constructing Messages requests see [direct API migration](claude-api-routing.md).

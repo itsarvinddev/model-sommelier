@@ -1,0 +1,4 @@
+interface:
+  display_name: "Team Up"
+  short_description: "Build a team automatically or pick models for each role"
+  default_prompt: "Use $team-up to preview a team for my task and show me which models I can choose."

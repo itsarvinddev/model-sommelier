@@ -1,0 +1,4 @@
+interface:
+  display_name: "Model Sommelier"
+  short_description: "Match the model and reasoning effort to your task and budget"
+  default_prompt: "Use $model-sommelier to recommend a model and reasoning effort for this task within my current plan."

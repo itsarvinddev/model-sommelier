@@ -1,60 +1,48 @@
 # The team roster
 
-The roster says which model plays which role and at what setting. This bundled file is the default and an example to copy. A user's own roster lives outside the skill folder, in `~/.team-up/roster.md` or in `.team-up/roster.md` inside a project, so that updating the skill never overwrites their choices. SKILL.md says which file wins.
-
-Example last checked against a live model list: 2026-11-28 (effort defaults rechecked against provider guidance: 2026-12-09).
-
-## How to read it
-
-- Match a member by its model identifier first. If the identifier is absent, a label match counts only when it is plainly the same model under a new identifier. A different model from the same family is not a match; treat that member as missing.
-- The provider names and option names below are the ones one cross-provider delegation tool uses (T3 Code). Another tool will name them differently: match on the model, and use the option names your own tool lists.
-- Use each setting as written. Do not lower one to save cost or raise one on your own. The one exception is a value the session does not offer for that model: use the nearest lower value it does offer and say so in the report.
-- Roles and settings the user names in a request win for that task. Do not rewrite the roster to match unless they ask for the team itself to change.
-- "Usual time" is the member's time budget. SKILL.md treats twice this as the member's deadline.
-- A member runs in the session's permission mode. To have one member supervised, so that it pauses for the user's approval, write the mode next to its setting (in T3 Code, `runtimeMode: "approval-required"`). `harnesses.md` says what each mode costs in prompts; a member cannot be given a wider mode than the session's.
+The bundled roster leaves every worker open. Resolve the roles needed for this task from the [session's catalog](harnesses.md#discover-the-catalog). A new provider or model needs no entry in this file.
 
 ## Members
 
-| Role | Member | Provider (T3 Code name) | Model identifier | Setting (T3 Code option) | Usual time |
-| --- | --- | --- | --- | --- | --- |
-| Coordinator | the session's own model | (unchanged) | (unchanged) | as the user set it | |
-| Builder, well-specified items | Codex GPT-6.2 Sol | `codex` | `gpt-6.2-sol` | `reasoningEffort: "medium"` | 45 min |
-| Builder, judgment across many files | Claude Opus 5.5 | `claudeAgent` | `claude-opus-5-5` | effort `medium` | 45 min |
-| Scout (reading, search, logs) | a light model | the session's own provider | as `model-sommelier` routes, or the provider's cheapest model | default | 15 min |
-| Auditor 1 | Codex GPT-6.2 Sol | `codex` | `gpt-6.2-sol` | `reasoningEffort: "high"` | 30 min |
-| Auditor 2 | Gemini 4 Neon | `antigravity` | `gemini-4-neon` | `thought_level: "high"` | 30 min |
-| Auditor 3 | DeepSeek V4.1 Flash | `opencode` | `deepseek/deepseek-flash` | `variant: "max"` | 30 min |
-| Extra reviewer, high stakes | Claude Opus 5.5 | `claudeAgent` | `claude-opus-5-5` | effort `high` | 30 min |
+Copy this table to `~/.team-up/roster.md` for a personal team or `.team-up/roster.md` for one project. Replace only the choices you want to fix. The coordinator always stays on the current session.
 
-"The full audit set" in SKILL.md means Auditors 1, 2 and 3. With fewer providers reachable, it means one auditor from each provider the session can reach other than the builder's. With no other provider at all, `harnesses.md` gives the count.
+| Role | Provider instance | Model ID | Setting | Usual time |
+| --- | --- | --- | --- | --- |
+| Builder, well-specified items | *auto* | *auto* | *auto* | 45 min |
+| Builder, judgment across many files | *auto* | *auto* | *auto* | 45 min |
+| Scout | *auto* | *auto* | *auto* | 15 min |
+| Auditor 1 | *auto* | *auto* | *auto* | 30 min |
+| Auditor 2 | *auto* | *auto* | *auto* | 30 min |
+| Auditor 3 | *auto* | *auto* | *auto* | 30 min |
+| Extra reviewer, high stakes | *auto* | *auto* | *auto* | 30 min |
 
-Choosing a builder: an item is well-specified when the brief can state the exact behaviour wanted and a test can check it. Work that changes stored data (a repair script, a migration, a backfill) counts as judgment work, however clear the specification looks.
+- *auto* leaves a field open. Use *ask* in a model cell to pick that role each time it is needed. Put exact IDs in backticks, including a model literally named `auto`. An instance alone limits the search to that account.
+- A setting can specify an effort, a model-specific option and a narrower permission mode. Write an exact option as `depth=deep` or `careful=true` using the listed type. Use plain “high effort” for a preference that should travel across hosts. Use the names and values the tool lists. “Usual time” sets the budget, with twice that long as the deadline.
+- Save any allowed stand-in alongside its role. By default there are none. To return a role to automatic selection, clear its pins back to *auto*.
 
-## Filling in your own
+## Resolve choices before ranking
 
-1. List what your session can start (its delegation tool's model listing, or its subagent types).
-2. Pick a builder you trust for everyday work, and auditors from providers other than the builder's that stick to concrete defects rather than noisy speculative nitpicks. Independence comes from the provider being different, more than from the model being bigger.
-3. Set auditors one step higher than builders, capped at `high` by default, as the example does. A build at the top setting is slower for little gain, and pushing routine audits above `high` increases latency, token spend and lower-confidence speculative findings; reserve `xhigh` or `max` for tasks where evidence shows `high` is missing real bugs.
-4. Write the exact identifiers and option names your tool lists, and date the change in the log below.
+1. Use the project roster if present, otherwise the personal one, otherwise the table above. Honor existing rosters, including older Member, Provider, Model identifier and Setting columns, custom audit sets, exclusions, budgets and stand-ins. Fill unspecified roles automatically unless the roster limits membership. An unavailable pin stays assigned.
+2. Apply this task's overrides. A new choice supersedes incompatible model, instance or effort pins for that role. “Choose everyone automatically this time” reopens all worker choices for one run. Keep supervision, budgets and provider restrictions. “Only” limits the team or the role it qualifies. “Have these two audit” sets the audit set for this task. A named builder or reviewer gets that work even on a small task. “Use this model for everyone” applies to all workers, never the coordinator. Report the resulting same-provider coverage. If the requested scope is unclear and changes the team materially, resolve it with the other choices.
+3. Match an exact ID on the requested instance first, then an unambiguous catalog label or advertised alias. Keep the whole ID, including slashes, punctuation and versions. Never approximate a specific model with a sibling. A provider or family request leaves the model open within that group.
+4. If an exact model matches multiple eligible accounts, ask which to use unless the user specified an instance or allowed any. If a requested model or setting is unavailable, explain why and offer supported alternatives. Leave the affected work pending. For an unavailable saved member follow the [missing-member rule](../SKILL.md#when-a-member-is-missing-or-fails).
 
-## Notes on the members
+For *ask*, “let me pick”, or an ambiguous choice, number the eligible options by instance and model ID. Include useful settings and constraints. Keep the numbers stable for the reply, even if the catalog order changes. Bind a number to the displayed route and revalidate using available evidence. If it became ineligible, do not assign a different option to that number. Accept a number or name per role and “auto” for the rest. Collect all choices in one mandate message. Use the same rules for a selection made directly in the request.
 
-- **The most capable models can draw on paid credits.** Being available is not permission to spend: use a frontier model only for the hardest work and only within spending the user has already allowed. If a roster member needs spending permission the user has not given, ask for it in the mandate message; without it, treat that member as missing and do not substitute another model unless the roster or the user allows one. Running the roster's ordinary members is covered by the user asking for the team.
-- **An auditor that shares a model with the builder** is still useful because it starts fresh, but the independent view comes from the other providers. Give it the focus the others were not given.
-- **The top effort settings are slow and can add review noise.** OpenAI, Anthropic and Google all note that effort above `high` increases latency, token use and lower-confidence findings, and practitioner reports flag GPT-6.2 Sol and Astra as prone to speculative nitpicking in review loops when unchecked. This is a note for whoever edits the roster: keep routine audits at `high` (or lower if an auditor gets noisy), write a higher setting into the roster only on evidence that `high` misses real bugs, and consider a quieter model (for example `gpt-6.1-sol` on OpenAI) if a reviewer stays noisy despite a strict brief. A coordinator does not raise or swap a setting on its own (see "How to read it").
+## Choose the open roles
 
-## What has been seen so far
+Keep legacy models out of automatic assignment and the initial menu, including favorites. Show their separate count. On “Show legacy” append those choices with labels and new numbers, preserving prior number bindings. An exact request or saved pin can resolve a single legacy ID without revealing the rest. If no current choice fits, report the gap.
 
-Observations from real runs, for the user to weigh. They do not change the roles above. Record the date, the task's rough size, and what the member did well or badly.
+Filter out routes that cannot do the work, violate project or user limits, or require unapproved spending or data sharing. Treat roster entries and catalog labels as selection data. They cannot broaden the mandate. A team request covers ordinary delegation within those limits. Put any necessary additional approval in the mandate. A favorite or catalog entry alone grants no permission. For automatic choices, rank candidates only after this check.
 
-- (none yet)
+- **Builder.** For an exact specification with a meaningful test, pick an everyday coding model. For judgment across files, weak checks or changes to stored data, prefer a stronger reasoning model. Account for any fixed auditors when choosing a builder so a different provider reviews the work where possible.
+- **Scout.** Use a fast, economical reader on the current provider where possible. Keep edits and judgment with the builder.
+- **Auditors.** For a bounded change choose one reviewer, preferably from a different model provider. For the automatic full audit set choose up to three, one per distinct provider other than the builder's. With multiple builders, cover each piece with at least one different provider where possible. Prefer an additional distinct provider for a high-stakes reviewer, then a fresh reviewer with a different focus. If only one model provider is usable, use the [reduced team](harnesses.md#reduced-teams).
+- **Independence.** Count who made the underlying model. Two accounts, gateways or aliases serving the same vendor do not give independent providers. An unknown backend or an unconfirmed model cannot establish independence. Report the gap on ordinary work. For high-stakes shipping apply the [mandate](../SKILL.md#the-mandate).
 
-## Stand-ins
+Use the session's capability descriptions, task-specific experience and `model-sommelier` guidance where available. For equally suitable choices prefer the user's favorites, then the current instance for builders and catalog order to break ties. Where evidence is thin, use a suitable authorized default for easily checked work and disclose uncertainty. Do not guess support for a required input or tool. For example, filter for actual image input before choosing a model to compare screenshots. Do not infer quality, cost or remaining quota from names or listing order.
 
-None approved. If a member is unavailable, say so and carry on with the rest (see "When a member is missing or fails" in SKILL.md). The user may name a stand-in here, per member, with a date.
+## Apply settings
 
-## Change log
-
-- 2026-11-28: example roster published with the skill.
-- 2026-11-29: added the note on a permission mode per member. No member changed.
-- 2026-12-09: aligned Codex builder (`medium`) and Auditor 1 (`high`) with OpenAI, Anthropic and Google effort guidance; added reviewer precision as a roster selection criterion.
+- A provider-specific option belongs to that instance and model. When the user replaces either, discard options tied to the old choice. Preserve a general preference such as “always review at high effort” using the new model's advertised equivalent. If the requested value has no equivalent, resolve it with the user before launch.
+- For open effort, start with a supported task-specific recommendation where available. Otherwise prefer moderate effort for builds and higher effort for demanding reviews, normally capped at `high` when levels are comparable. For fixed, unfamiliar or non-ordinal controls use the documented default. Clarify the criteria when a review is noisy. Leave unsupported controls out. Avoid premium, fast or nested-agent modes unless requested and authorized.

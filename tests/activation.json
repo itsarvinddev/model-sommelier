@@ -1,0 +1,25 @@
+{
+  "instructions": "Show an evaluator only the two skill names and descriptions and each prompt without its expected answer. Choose the primary entry point before reading any skill body, or none. Score the returned choices against expected afterwards. A companion may help later. Do not launch jobs.",
+  "cases": [
+    {"prompt": "$team-up Show me every model I can use for reviewers. Do not start anything.", "expected": "team-up"},
+    {"prompt": "I want to choose the builder from a menu and leave reviewers automatic.", "expected": "team-up"},
+    {"prompt": "For this repo, remember that the first auditor should always use my work instance.", "expected": "team-up"},
+    {"prompt": "Use two agents in parallel for the independent import and export changes, then review them together.", "expected": "team-up"},
+    {"prompt": "Get a second opinion on this diff from another model provider. Review only.", "expected": "team-up"},
+    {"prompt": "Preview a team of agents for our documentation rewrite. Stay on included plans.", "expected": "team-up"},
+    {"prompt": "Show every available model in T3 Code, including ones missing from its shortlist.", "expected": "team-up"},
+    {"prompt": "$model-sommelier Why did this reader consume so many credits?", "expected": "model-sommelier"},
+    {"prompt": "Which model and reasoning effort would you use for a visual bug in three screenshots?", "expected": "model-sommelier"},
+    {"prompt": "Should I raise the effort or move this task to a different model after a missed caller?", "expected": "model-sommelier"},
+    {"prompt": "Compare the available models for invoice extraction without sending any requests.", "expected": "model-sommelier"},
+    {"prompt": "Why did my Codex worker stay on medium after I explicitly requested high?", "expected": "model-sommelier"},
+    {"prompt": "How can I keep a long research task inside my remaining AI usage allowance?", "expected": "model-sommelier"},
+    {"prompt": "Which of the models in my T3 picker best fits a long code review? Explain the trade-offs only.", "expected": "model-sommelier"},
+    {"prompt": "Correct a typo in the Team settings heading.", "expected": null},
+    {"prompt": "Draft an invite for our new team member.", "expected": null},
+    {"prompt": "Add a model selector to the settings page using our existing design system.", "expected": null},
+    {"prompt": "List the providers supported by our payments service.", "expected": null},
+    {"prompt": "Rename the database model to Customer and update its imports.", "expected": null},
+    {"prompt": "Review this function yourself. No other agents and no advice on models.", "expected": null}
+  ]
+}

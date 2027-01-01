@@ -1,17 +1,36 @@
 # team-up
 
-An agent skill that runs a task as a mixed team of AI models. Your session's model coordinates, other models build, and models from other providers audit the result before anyone relies on it.
+Build a team from the providers and models your session can start. Your current model coordinates the work. Open roles are automatic, and you can choose any combination of builders, scouts and reviewers.
 
-![What was measured in real team sessions, and the rule the skill now applies for each](../assets/team-up-card.png)
+## Try it
 
-Models make different mistakes. A reviewer from the same family as the builder tends to miss what the builder missed; one from another provider, reading the code without the builder's conclusions, catches a different set.
+| Intent | Request |
+| --- | --- |
+| Browse without spending on workers | “Team up, list the available providers, models and effort settings.” |
+| Preview a plan | “Show me a team for CSV export without starting it. Use our included plans only.” |
+| Start automatically | “Team up and add CSV export. Verify the downloaded rows match the current filter.” |
+| Choose interactively | “Team up on CSV export. Let me pick the builder and first reviewer.” |
+| Name just a provider | “Use our work account to build and pick the reviewers automatically.” |
+| Get a second opinion | “Team up for a read-only second opinion on this diff. Don’t make edits.” |
+| Change preferences | “For this project, let me pick the first reviewer every time. Leave the other roles automatic.” |
 
-## Two promises
+### A brief you can reuse in T3 Code
 
-A team can easily make a task slower and more tiring than doing it alone. This skill is built around two promises, drawn from reading where long team sessions actually lost their time.
+Fill in the facts you know. Omit fields that do not apply. The coordinator checks the project for missing context before asking for a decision.
 
-1. **One go-ahead.** Everything the task needs you to approve or decide is asked once, together, before building. After that the coordinator works to the end. "Deploy once the checks pass" is remembered; you are not asked again at the step.
-2. **A fixed length.** One audit round, at most one re-check of the fixes, and a finish line written down at the start. Anything beyond that goes on a follow-up list for you instead of into the task.
+```text
+Constraints — [hard limits with units, data boundaries, permitted changes]
+Project — [actual stack, provider, module and relevant interface]
+Outcome — [decision to make, change to implement or behavior to review]
+Non-goals — [explicit exclusions, if any]
+Checks — [boundary cases, expected results and how the pieces work together]
+```
+
+Here is a fictional example for a decision.
+
+> A puzzle booklet allows at most 24 clues per page. Keep the typeface and page size. Compare one and two columns in a short table covering readability, wrapping and implementation effort. Recommend a layout and explain how you would check 23, 24 and 25 clues, including one long clue. Advice only.
+
+For an implementation, ask for the change and verification directly. The coordinator assigns work by ownership and dependencies, then checks the combined behavior. Running T3 Code does not imply that a project uses any particular framework or database.
 
 ## Install
 
@@ -19,163 +38,104 @@ A team can easily make a task slower and more tiring than doing it alone. This s
 npx skills add itsarvinddev/model-sommelier --skill team-up
 ```
 
-Leave out `--skill team-up` to install it together with model-sommelier.
-
-In [T3 Code](https://t3.codes) every provider's agent loads its own skills, so install for each one you start threads with. Antigravity is the one to check: inside T3 Code it reads global skills from `~/.gemini/config/skills` ([its T3 Code page](https://github.com/pingdotgg/t3code/blob/main/docs/user/providers-antigravity.md#skills-and-attachments) lists every folder). Link the installed skill there, so one copy stays up to date. The path below is where a user-level install (`npx skills add ... -g`) puts it:
-
-```sh
-mkdir -p ~/.gemini/config/skills
-ln -s ~/.agents/skills/team-up ~/.gemini/config/skills/team-up
-```
-
-This matters only for a thread that coordinates. A model that builds or audits works from its brief and needs no skill.
-
-The [skills CLI](https://www.skills.sh/docs) installs it for the agents it finds on your machine. Then say "team up" in a request, or name the model you want as builder or auditor:
-
-```
-team up: add CSV export to the reports page, and have Codex and Gemini audit it
-```
-
-## What it does
-
-| The work | Team |
-| --- | --- |
-| A small change, a question, a lookup | No team, unless you ask for one. The coordinator does it. |
-| One bounded, low-stakes change | The coordinator or one builder, then one auditor from another provider. |
-| Several items, or one item across many files | One builder per item, three at a time at most, then the full audit set once on the combined work. |
-| Anything touching production data, money, sign-in, permissions, privacy, migrations, concurrency or deletion | Full audit set plus an extra reviewer. If anything needs your go-ahead, building waits for your answer. |
-
-Then, in order: plan and get the one go-ahead if the task needs one, build, combine and run the project's check, audit once, verify and fix what matters, re-check the fixes once if needed, run the check a last time, ship as far as you approved, and report.
-
-The report says what changed in plain language, which models built and audited each piece, what is proven and what is only tested, the decisions the coordinator made on its own (each with how to change it), and the follow-ups it deliberately left out.
-
-## What it will and will not ask you
-
-| It just does | It asks once, at the start | It stops again only if |
-| --- | --- | --- |
-| Read, search, edit in the checkout | Push, open or merge a pull request | The step now differs from what you approved |
-| Run tests, the type check, the build | Deploy anywhere shared or live | Checks you assumed would pass are failing |
-| Start and stop the roster's team members | Change or read production data | An outward step turns up that you were not asked about |
-| Create branches, commit its own work where the project allows | Paid outside calls the task makes, messages to people, publishing | High-stakes work would ship without an independent audit |
-| | Force-pushes, and anything outside the checkout | |
-
-If your request already says it ("update everything, merge to main and deploy to production when the checks pass"), that is the go-ahead and nothing is asked. A go-ahead covers the target it names: "deploy" with two places to deploy to gets one question about which. If your project names someone else as the approver for a step, the skill asks how to get their approval instead of taking yours.
-
-Your agent tool can also prompt for each command a member runs. That is separate from this skill, and it depends on the permission mode you run the session in. Before a long run, pre-approve the routine commands (tests, the build, the linter) in your tool's permission settings, or see [Which permission mode should I run it in?](#which-permission-mode-should-i-run-it-in) below.
+You can also copy the complete `skills/team-up/` directory into the coordinating runtime's skills folder. Use `/team-up` in Claude Code or Antigravity, `$team-up` in Codex, or name the skill in Gemini CLI. Workers only need the assignments they receive. See [installation and T3 Code](../README.md#install) for both skills.
 
 ## Your team
 
-The skill ships with an example roster. To set your own, tell the agent ("use Gemini as the second auditor from now on") or copy the skill's `references/roster.md` (in this repo, `skills/team-up/references/roster.md`) to `~/.team-up/roster.md` and edit it. A roster in `.team-up/roster.md` inside a project applies to that project. Rosters kept there survive skill updates.
+### Browse and pick
 
-The full team needs a tool that can start models from several providers, such as [T3 Code](https://t3.codes) with its [`delegate_task`](https://github.com/pingdotgg/t3code/blob/main/docs/user/subagents.md). With subagents of one provider only, the skill fields the team from what you have and tells you the audits were same-provider. With no way to start another agent, the coordinator does a separate review pass and says so.
+A list or preview alone launches no workers and changes no files. The coordinator groups current models by provider instance, with selectable reasoning levels and the reported default. “No selector listed” means the host exposes no reasoning control. Separate settings such as fast mode or service tier are not reasoning levels. The native worker picker and the cross-provider broker can differ.
 
-It pairs with [model-sommelier](../README.md), the other skill in this repository: team-up decides which provider plays which role, and model-sommelier picks the model and effort within a provider for anything the roster leaves open.
+**Show legacy** reveals additional, labeled options without renumbering the initial choices. Favorites can also be legacy. A named legacy model or saved pin can be used when eligible. Automatic assignment stays with current models even after you open the legacy list.
 
-## How it is organised
+For example, a host might return the following options. These names are illustrative.
 
-```
-skills/team-up/
-  SKILL.md                    the promises, team sizes, the mandate, the loop, the budgets
-  references/harnesses.md     what your session can start, and how to wait without stalling
-  references/roster.md        the roster format, with an example
-  references/briefs.md        briefs for builders, auditors and the re-check
-  references/source-notes.md  the measurements and vendor guidance behind the rules
-  references/evals.json       43 scenarios for testing a change
-```
+| Choice | Instance | Model ID | Available settings |
+| --- | --- | --- | --- |
+| 1 | `studio-1` | `lab/v3:code` | `effort` low or high |
+| 2 | `studio-2` | `lab/v3:code` | `depth` normal or deep |
+| 3 | `west` | `review-7` | Fixed |
 
-## FAQ
+Reply “Builder 2 at deep, reviewer 3, automatic for the rest.” The numbers stay bound to the options you saw. If a choice becomes unavailable, the coordinator holds that assignment and explains the options. It will not give your number to a different model or change the account.
 
-### Can't I just tell my agents to split the work and stay in sync?
+You can also skip the menu and say “Use lab/v3:code on studio-2 with depth deep to build, then choose the reviewer.” The coordinator keeps the whole model ID, uses the second account's control and leaves unrelated inherited options out. If the runtime only allows a tier or profile, the coordinator tells you which choices it can guarantee.
 
-You can, and it often works. This skill adds four things a one-line instruction does not:
+### Save a preference
 
-- **Roles that are written down.** A roster says who builds and who audits, at which settings. Without one, who does what is each model's habit, and habits change with the next model release.
-- **An audit by a different provider than the builder**, with each finding checked before it is acted on. Auditors are wrong sometimes, in the same confident voice as when they are right.
-- **A team sized to the task.** A typo gets no team. Splitting everything across several agents costs more, not less.
-- **Limits.** One go-ahead, one audit round, a deadline on every member.
+Ask to save a role, or copy the [roster table](../skills/team-up/references/roster.md#members) into `.team-up/roster.md` for one project or `~/.team-up/roster.md` for a personal default. A project roster takes precedence. The request overrides that file for the current task. Existing role names, older column headings, exclusions, time limits and approved substitutes still apply.
 
-### Will it keep asking me for approval?
+| In a roster | Meaning |
+| --- | --- |
+| *auto* | Leave the field open to selection |
+| *ask* in a model cell | Show a choice when that role is needed |
+| An ID in backticks, including `auto` | Pin that literal ID |
+| A provider instance with an open model | Pick within that account |
 
-No. That was the main fault of the earlier version. It asks once, before building, for everything the task will need: pushes, merges, deploys, production access, paid calls. If your request already covers those, it asks nothing. It stops again only if something has changed, for example the checks you expected to pass are failing, or a decision that belongs to you turns up late.
+“Choose everyone automatically this time” temporarily reopens worker choices while keeping provider restrictions, supervision and spending limits. No catalog or lasting choice is saved without a request.
+
+### How T3 model discovery works
+
+T3 Code's [delegation list](https://github.com/pingdotgg/t3code/blob/v0.1.18/apps/server/src/mcp/OrchestratorMcpService.ts#L395-L446) can omit legacy models and shorten large catalogs. For an unfiltered local result, the [helper](../skills/team-up/scripts/t3_catalog.py) checks eligible instances with omissions, favorites or an inherited model. It reads T3's provider snapshots in `caches/` and model visibility and order preferences in `userdata/`. It uses `T3CODE_HOME` or `~/.t3` by default. For a custom T3 data directory, pass `--base-dir` with the same location T3 uses.
+
+If T3 lists eight current models and reports 12 omitted, a matching snapshot must have all eight IDs in their original order and exactly 12 more visible IDs. If five of the 12 are legacy, the coordinator adds seven visible snapshot choices and reports five hidden. All omissions are accounted for. Use `--local --include-legacy` to see the additional five in the terminal. T3 checks actual access at launch.
+
+The helper is read-only and requires Python 3.9+. It skips incomplete, retained and stale snapshots, using a conservative 24-hour age limit. T3 [stores machine snapshots without workspace overrides](https://github.com/pingdotgg/t3code/blob/v0.1.18/apps/server/src/provider/ProviderRegistry.ts#L693-L707). An equal count alone cannot guarantee identical membership. If local data is missing or inconsistent, or the result came from a search or remote environment, the coordinator keeps the live choices and explains the gap. A direct `--local` listing cannot determine project access.
+
+### How automatic selection works
+
+The coordinator first checks whether a route can do the work within the requested permissions, cost, data and tool limits. It then weighs the task, evidence from similar work and any relevant model guidance. A favorite helps break a tie. A new provider needs no code change.
+
+A builder owns implementation and its checks. A scout handles bounded reading. A fresh reviewer gets the task and the change without the builder's conclusions. Different providers can bring different perspectives. Two aliases, accounts or gateways for the same underlying model vendor count as one provider. An unknown backend cannot establish provider independence.
+
+For work across several modules, describe your goal, stack, required behavior, non-goals and one way to verify the result. The coordinator can infer known facts from your project. A [short example](../skills/team-up/references/continuity.md#set-the-scope-before-assigning-work) shows how to keep requirements intact across separate assignments.
+
+The optional [model-sommelier](../README.md) skill helps with open choices and effort levels. It preserves the roster and shares the coordinator's discovery result. The [host guide](../skills/team-up/references/harnesses.md) explains how selection changes across runtimes.
+
+## What to expect
+
+| Work | Default team |
+| --- | --- |
+| Small edit or lookup | Direct. If you explicitly request a team on a small change, use the bounded team. |
+| Bounded low-risk change | Coordinator or one builder, then one fresh reviewer |
+| Several independent changes | One builder per item, at most three active, then up to three distinct other model providers reviewing the combined result |
+| Production data, money, sign-in, permissions, privacy, migrations, concurrency or deletion | Full audit plus another reviewer where available. Settle the high-stakes plan first. |
+
+One provider is enough to get started. A full same-provider review uses two fresh agents with different focuses. Without workers the coordinator can make a separate self-review pass, disclosed as such. A required member or independent review cannot be silently replaced.
+
+### One go-ahead
+
+The coordinator collects missing choices and approvals in one message. It honors conditions you already gave. “Merge to main and deploy to production once checks pass” needs no repeat confirmation when all the gates pass. “Deploy” with several possible targets needs a choice. A release manager's approval still follows your project's process.
+
+A changed condition such as a failed final check stops the dependent step. A test passing on its own cannot turn a failed suite into a pass. If checks fail for a confirmed pre-existing reason, the coordinator reports it and asks about the next step once. It cannot waive mandatory project requirements.
+
+### One audit, at most one re-check
+
+Builders work on disjoint files. The coordinator integrates and checks the combined change, verifies reported problems and groups important behavior fixes for a single fresh re-check. It defers unrelated cleanup. An auditor can report zero findings. A last small repair after the re-check is explicitly disclosed.
+
+The coordinator pauses before shipping if no review occurred, or if high-stakes work lacks confirmed different-provider coverage or changed behavior after the re-check. The report separates what was tested, merged, deployed and verified on real data.
 
 ### Which permission mode should I run it in?
 
-The skill asks you once. Your agent tool may still ask about each command, and how often depends on its permission mode. The names below are T3 Code's; other tools have similar levels.
+Keep the mode that suits your project. [T3 permission modes](https://github.com/pingdotgg/t3code/blob/main/docs/user/permission-modes.md) and provider policies can still prompt for commands or edits. You can request supervision for one member. Supervision pauses for approval and does not guarantee read-only access. The coordinator checks that the reviewed files stayed unchanged.
 
-| Mode | The tool asks about | For a team run |
-| --- | --- | --- |
-| Supervised | every command and file change | You approve each member's steps. The skill tells you so at the start. |
-| Auto-accept edits | commands, not edits | Fine for writing documents. Builders that run tests still prompt. |
-| Auto | what the provider's own check does not treat as routine | The best fit: routine work runs, risky steps still ask. |
-| Full access | almost nothing; a few providers still prompt for or block some actions | Do not rely on the tool to stop a step. The go-ahead you give is the gate. |
+### What happens when a worker stops?
 
-Members run in your session's mode. You can ask for one member to be supervised, in the request or in your roster. That makes it pause for your approval; it does not make it read-only. The skill keeps auditors read-only through their brief and checks afterwards that nothing changed, apart from files your project ignores, which that check cannot see.
+The coordinator checks [available status and completion data](../skills/team-up/references/continuity.md#interpret-an-interruption). If the interface shows only a generic notice, the cause stays unknown. The coordinator checks for partial results and avoids duplicate work.
 
-Providers differ. T3 Code's [permission modes page](https://github.com/pingdotgg/t3code/blob/main/docs/user/permission-modes.md) notes, for example, that OpenCode has no Auto mode and asks as it does when supervised, and that Antigravity may still prompt in Full access.
+For a technical failure the coordinator checks for an unfinished job or partial changes before a safe retry. Permission requests go through the host's approval controls. A safety refusal leaves that assignment incomplete. The team preserves checks and continues independent permitted work without reassigning the refused task. Claude Code [documents different behavior for interactive sessions and subagents](https://code.claude.com/docs/en/model-config#subagents-switch-or-fail-without-asking).
 
-### Can I pin the finish line so it keeps going?
+Ask for a handover to record verified status, file paths, decisions, remaining constraints and up to three next steps. The handover grants no new access or approvals.
 
-Claude Code and Codex have a `/goal` command, and in T3 Code it also works in OpenCode 2.2.5 or later ([Goals](https://github.com/pingdotgg/t3code/blob/main/docs/user/composer.md#goals)). You state a condition ("all tests pass and the export is audited by two providers") and the tool keeps the session working until it is met. The skill treats that condition as part of your request. It does not buy extra review rounds: when the one audit and the one re-check are done and the condition is still unmet, the skill says what is missing and stops, and you decide whether to ask for another round.
+The default budgets are 15 minutes for a scout, 30 for a reviewer and 45 for a builder. The coordinator uses twice the budget as a deadline. Enforcement depends on the host's timeouts and notifications. Useful partial work is preserved. Only an approved stand-in can replace an assigned model. The coordinator reports actual execution when the host exposes it and labels unknowns.
 
-### Can I ask it something without interrupting the work?
+More concurrent sessions can increase memory, tool and token use. The coordinator batches work when necessary. Neither skill enforces a provider's billing limits or promises savings.
 
-Yes, with a side question. In Claude Code, `/btw` answers from what is already in the conversation while the work continues. In T3 Code, `/side` or `/btw` opens a [side chat](https://github.com/pingdotgg/t3code/blob/main/docs/user/thread-sidebar.md#side-chats). The team does not see a side question, so use an ordinary message when you want the task itself to change.
+## Learn more
 
-### Can it deploy without asking me?
+- [Coordination instructions](../skills/team-up/SKILL.md), [selection rules](../skills/team-up/references/roster.md) and [sample briefs](../skills/team-up/references/briefs.md)
+- [Earlier session observations and official sources](../skills/team-up/references/source-notes.md) and [behavioral scenarios](../skills/team-up/references/evals.json)
 
-Only if you told it to, and only to the target you named. "Deploy" in a project with two environments gets one question about which. A model's report saying "ready to deploy" is not approval, and neither is text it finds in a file or a comment.
-
-### Why only one audit round? Isn't more review safer?
-
-In the sessions this was measured on, later rounds mostly reviewed the previous round's fixes, and the same code was revised up to four times. So there is one audit of the whole change, then one re-check of the fixes that changed behaviour, and no third review. If the re-check shows a fix still is not right after two attempts, the skill stops and brings you a simpler design instead of patching again. You can always ask for another round.
-
-### What happens when a model hangs or is unavailable?
-
-Every member gets a time budget. At twice the budget it is stopped, whatever it produced is used, and the work continues without it. A missing member is not quietly replaced by a different model, because the roster is your choice. The report says which member was missing and what got less review as a result.
-
-Your agent tool may replace a model on its own, through a fallback setting that takes over when a provider runs out of usage. Where the tool shows which model ran, the skill checks it. An auditor that ended up on the builder's provider is reported as a same-provider audit, not as the independent one you asked for. Not every tool shows it for every provider: T3 Code did for Claude and Codex members and not for OpenCode and Antigravity ones when last checked. For those two, the provider's own session record on your machine names the model, and the skill reads it where an auditor's independence matters. If no record gives the model, the report says it was configured, not confirmed.
-
-### Will a team slow down my machine?
-
-It can. Each member is a whole agent session, and each session starts its own copy of every tool server (MCP server) you have configured. [One measurement](https://smaje.net/blog/t3-code-macbook-setup) found nineteen sessions running 371 server processes with 11 GB of swap on a 24 GB laptop, and single servers ranging from 11 MB to 345 MB. The skill runs three builders at a time at most and stops each member when its work is in. If you run large teams often, turn off the servers a task does not need. In T3 Code, a server added through T3 Code can be switched off for one project ([MCP servers and skills](https://github.com/pingdotgg/t3code/blob/main/docs/user/tools.md#per-project)).
-
-### Do I need accounts with several providers?
-
-No. With one provider the skill builds the team from that provider's models and tells you the audits were same-provider, which is weaker. With no way to start another agent at all, the coordinator does a separate review pass and says so. The full benefit needs a tool that can start models from more than one provider.
-
-### Is my code sent to other providers?
-
-Yes, to the ones on your roster. A builder or auditor on another provider sees the code it works on. The skill keeps names, emails, secrets, keys and real customer records out of what it hands over, and replaces private values in sample files with made-up ones. Which providers see your code is decided by your roster.
-
-### Does a team cost more than one agent?
-
-Yes. Several models work on the task, and Anthropic measured about fifteen times the tokens of a chat for its own multi-agent system. That is why small work gets no team and builders are capped at three at a time.
-
-### How is this different from model-sommelier?
-
-They answer different questions. team-up decides which provider plays which role: who builds, who audits. [model-sommelier](../README.md) decides which model and effort to use within one provider. They work together, and each works alone.
-
-## Limits
-
-- The two budgets are choices, not laws. One audit round and one re-check fit the sessions this was measured on; ask for another round when you want one.
-- A cross-provider audit catches more than a same-model review, and it still misses things. Work that has never run against the real case is reported as tested, not proven.
-- A team costs more than a single agent: Anthropic measured about fifteen times the tokens of a chat for its multi-agent system. The size table exists so small work does not pay for one.
-- The handling of `/goal` follows the tools' documentation. It has not yet been tried in a team run.
-- The time budgets and the wake-up for a stalled member depend on what your agent tool offers. In Claude Code and Gemini CLI, bundled profiles set native turn or timeout caps; in T3 Code, Codex and Antigravity, deadlines rely on the coordinator waking up and cancelling a member rather than an independent runtime kill-switch. Where a tool has no timer at all, the skill says when to expect it back so a long silence is visible.
-- Neither skill can enforce API dollar or token ceilings. Set spend alerts or limits in each provider's billing console, and note that providers can distinguish alerts from enforced caps or have an enforcement delay.
-- Different agent tools read different global instruction filenames (and Antigravity inside T3 Code uses a private profile that skips global `AGENTS.md`). Keep repository guardrails in the repository root so every tool can read them, and rely on team-up's briefs to carry the rules that matter for each piece.
-
-## Resources
-
-The rules come from three places: measurements of real sessions run under an earlier version, the vendors' guidance on when an agent should act alone, and a few practitioner reports used for narrow points. [source-notes.md](../skills/team-up/references/source-notes.md) has all three, with what each source contributed.
-
-- Anthropic: [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices), [Prompting Claude Fable 5.2](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2), [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents), [How we built our multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system), [Claude Code agent teams](https://code.claude.com/docs/en/agent-teams), [Claude Code subagents](https://code.claude.com/docs/en/sub-agents)
-- OpenAI: [A practical guide to building agents](https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/), [Guardrails and human review](https://developers.openai.com/api/docs/guides/agents/guardrails-approvals), [Agents SDK: human in the loop](https://openai.github.io/openai-agents-python/human_in_the_loop), [Codex subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents.md)
-- Google: [Antigravity teamwork](https://antigravity.google/docs/teamwork), [Antigravity permissions](https://antigravity.google/docs/permissions), [Agent Development Kit: tool confirmation](https://adk.dev/tools-custom/confirmation/)
-- Practitioner reports: [Parallel coding agents on one MacBook with T3 Code](https://smaje.net/blog/t3-code-macbook-setup) (Harry Smaje), [Several Models in One App](https://gildhq.com/research/t3-code-multi-model) (GILD), [T3 Code: build AI agent teams with all frontier models](https://x.com/0xCodez/article/2124586834072330269) (0xCodez), [GPT-6.2 Is Destroying Your Codebase](https://www.youtube.com/watch?v=z2m8RI1upl4) (Theo - t3.gg)
-- T3 Code: [t3.codes](https://t3.codes), the [source](https://github.com/pingdotgg/t3code), [Subagents and delegation](https://github.com/pingdotgg/t3code/blob/main/docs/user/subagents.md), [Permission modes](https://github.com/pingdotgg/t3code/blob/main/docs/user/permission-modes.md), [MCP servers and skills](https://github.com/pingdotgg/t3code/blob/main/docs/user/tools.md), [Goals](https://github.com/pingdotgg/t3code/blob/main/docs/user/composer.md#goals), and the provider pages for [Antigravity](https://github.com/pingdotgg/t3code/blob/main/docs/user/providers-antigravity.md) and [OpenCode](https://github.com/pingdotgg/t3code/blob/main/docs/user/providers-opencode.md)
-- Harness commands: [Claude Code `/goal`](https://code.claude.com/docs/en/goal.md), [Claude Code side questions](https://code.claude.com/docs/en/interactive-mode.md), [Codex goals](https://learn.chatgpt.com/use-cases/follow-goals)
-- Skill format: [Agent Skills best practices](https://agentskills.io/skill-creation/best-practices), [Claude skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices)
+![Earlier team session observations and the rules they informed](../assets/team-up-card.png)
 
 ## License
 

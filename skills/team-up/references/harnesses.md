@@ -1,144 +1,79 @@
 # What this session can start
 
-The team you can field depends on the tools this session has. Work out which case you are in, then follow it. Where the session's own instructions say something different about its tools, they win over this file: tool names and parameters change, and the notes here were last checked on 2026-11-28 (sections 7 to 9, and the notes on fallback models, on 2026-11-29; tool servers and Claude models under Antigravity on 2026-12-01; harness enforcement limits and global instruction loading on 2026-12-09).
+Use the current host's tool descriptions and instructions. Read discovery for every inventory or selection request, then only the relevant launch and recovery sections. Catalogs change. A public model page, installed CLI or example in a guide cannot establish that a particular worker is available.
 
-## Contents
+## Discover the catalog
 
-1. A cross-provider delegation tool (the full team)
-2. Subagents of your own provider only
-3. Another orchestration tool
-4. Other model command-line tools on the machine
-5. No way to start another agent
-6. Waiting, wake-ups and stalled members
-7. Permission modes and harness prompts
-8. Goals and side questions
-9. Machine load
+1. Use the host's read-only delegation catalog and native worker picker, including `list_agent_models` where offered. Reuse current results. Request the full catalog where supported, following available pages. No trial launches, credentials, account changes or paid probes.
+2. Keep **launch tool + provider instance ID + model ID** together. Retain the display labels, actual model vendor when known, permitted options and defaults, permissions, tool or modality limits and any launch constraints. Preserve punctuation, casing and gateway prefixes. A profile or inherited route may be the only selectable unit.
+3. Inspect every instance, including unfamiliar ones and multiple accounts for a provider. Deduplicate only identical routes. Distinguish native-only choices. Exclude blocked, exhausted and unsuitable routes from automatic use. A listed model can still fail to launch.
+4. For T3 Code, [expand a local shortlist](#expand-a-local-t3-shortlist) first. Retain known entries and use supported lookup for requested or saved IDs within the host's call limits. Searches can be incomplete too. Report unresolved counts where supplied. Say “not visible in this list” when that is all the evidence supports.
+5. Group current models by provider instance. Show exact IDs, selectable reasoning levels in host order and the reported default, if any. Distinguish “no selector listed” from unknown controls. Hide host-marked legacy IDs behind “Show legacy” with a count. A heading or an older-looking version cannot establish legacy status. Report blocked instances separately. Stop without launching or editing. For a plan show only proposed roles and material gaps.
 
-## 1. A cross-provider delegation tool
+Choose from this inventory using [roster rules](roster.md). Keep catalog data in the session. Do not persist account details, settings or the catalog as a side effect.
 
-Signs: a tool that starts a child task on a named provider and model, and a tool that lists the providers and models available. In T3 Code these are `delegate_task` and `orchestrator_capabilities`.
+## T3 Code and other brokers
 
-- Call the listing tool once at the start and match the roster against it. If a roster model is not in the short list, search the listing by its identifier before deciding it is missing.
-- Builders: one child per item with its own checkout (in T3 Code, `isolation: "worktree"`). Do not create a child's checkout by hand.
-- Auditors: one new read-only child per audit, pointed at the checkout to review (in T3 Code, a review-role task with `isolation: "shared"`). The re-check is a new child too, so it starts without the first audit's assumptions.
-- Read-only is an instruction to the auditor, not something the harness is sure to enforce. Check that the checkout is unchanged after the audit: record a fingerprint before it starts and compare it afterwards. Status alone is not enough, because it cannot show a new commit, a further edit to a file that was already modified, or an edit to an untracked file. The fingerprint has three parts: the commit (`git rev-parse HEAD`), a checksum of the uncommitted changes (`git diff --binary --no-ext-diff --no-textconv HEAD | shasum`), and a checksum of the untracked files' paths and contents (`git ls-files --others --exclude-standard -z | xargs -0 shasum | shasum`). It does not see files the project ignores.
-- A separate checkout starts from the last commit. If the starting point is not committed, see "When the starting point is not committed" in SKILL.md.
-- Model settings go in the child's options, using the option names the listing shows for that model.
-- Check the model a child ran on when it reports. In T3 Code, a finished task's status and `t3_thread_read` on the child's thread both give `model` (what was asked for) and `executedModel` (what ran). `t3_thread_configure` shows only the configured model, so it cannot reveal a swap. `executedModel` was filled in for Claude and Codex members and empty for OpenCode and Antigravity members when last checked.
-- Where `executedModel` is empty, the provider's own session record on the machine names the model for each response. Read only that field, for that member's session, and only where it matters: an auditor whose independence the work depends on. These locations were seen on 2026-11-29 and are internal to each tool, so expect them to move.
-  - OpenCode: the `model` field of the assistant message in its session database (`~/.local/share/opencode/opencode.db`, table `session_message`), found by the `msg_…` id inside the child's item ids.
-  - Antigravity: the `model` field on each `PLANNER_RESPONSE` line of `brain/<conversation id>/.system_generated/logs/transcript.jsonl`, under T3 Code's Antigravity provider folder in `~/.t3/userdata/providers/antigravity/`. The conversation id is the one inside the child's item ids. The value includes the effort, as in `gemini-4-hydrogen-low`.
-- If neither the harness nor the provider's record gives the model, you have confirmed the configuration and nothing more: say so in one line of the report, and do not call that member's model verified.
-- T3 Code has a fallback model setting, "used for new threads when the default model's provider is out of usage"; it is off unless the user set one. Whether it can replace a model you named for a child was not tested, so check instead of assuming. SKILL.md says what a swapped member counts as.
-- A builder that stops with a question is continued, not replaced (in T3 Code, `t3_pending_request` for a pending question, `t3_thread_send` to continue a stopped child).
-- Cancel a child you no longer need (in T3 Code, `task_cancel`).
-- Members on your own provider with no special needs can use your native subagent tool.
-- Count a member by its model, not by the provider name it is started under. In T3 Code the `antigravity` provider can list Claude models as well as Gemini ones, and a Claude model started there is not an auditor from another provider for work a Claude model built.
-- A child inherits the tool servers (MCP) the session and the machine are configured with, on every provider. Some can send mail, deploy or change live data, and the mandate does not reach a member unless the brief carries it. The briefs in [briefs.md](briefs.md) tell members to leave those servers alone; name one in a brief only when the item needs it and the mandate covers what it does.
-- Do not assume a child loads your global instruction files. Different harnesses read different filenames (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`), and T3 Code runs Antigravity with a private `GEMINI_HOME` profile that skips global `AGENTS.md`. Keep repository guardrails in the repo root and copy the rules that matter for each piece directly into its brief.
-- A provider that is out of usage fails the child with the provider's own message (seen for Antigravity: "Individual quota reached", with the time until it resets). That member is missing until then; SKILL.md says how to carry on.
+- Use native workers for same-provider tasks when directed, provided they can honor the chosen account, isolation and settings. Use `delegate_task` for other providers, separate worktrees, background work or requested settings as the host requires. A broker's catalog does not describe the native spawn tool.
+- In T3 Code call `orchestrator_capabilities` once per thread before the first broker task. If already called by either skill, reuse it. Prefer an unfiltered call for general discovery. Reserve `search` for a targeted lookup where permitted. Repeat only when the host permits, such as after a tool error or a user-named provider change.
+- Check `canRunChildTask`, `canRunCrossProviderChildTask` for cross-provider work, `constraints` and `runtimeModes`. Use `target.providerInstanceId` and `target.model` from the selected entry. A driver name cannot distinguish accounts.
+- Construct `target.options` from that model's option IDs and allowed values, preserving boolean and string types. Set intended effort explicitly when available. Inspect each entry even if another host serves the same model. Do not copy unrelated `inheritedOptions`. If the intent is to clear a conflicting inherited setting, check the host's reset behavior. A narrower requested `runtimeMode` belongs at the top level.
+- Builders can use `isolation: "worktree"` where supported. Let the host create it. Supply the necessary committed base, or use the shared-checkout approach in [briefs](briefs.md). For review use a fresh review task on the exact combined state. A child with a separate checkout needs a reachable commit or complete patch including new files. Verify that remote workers can see the evidence and are permitted to receive it.
+- Follow the broker's returned instructions for each running task. In T3 Code use `task_cancel` for an unneeded delegate. Resolve questions against the mandate and continue the same builder where supported. Do not poll running tasks. Use a fresh invocation for a re-check.
+- Count the returned `executedModel` when supplied. A requested `model`, a configured fallback, the picker and a worker's self-description establish no actual execution. If absent, use authorized host-provided execution metadata or mark it unconfirmed. Do not trawl private transcripts or account files.
 
-## 2. Subagents of your own provider only
+Other brokers may use entirely different fields. Match the same concepts to the live schema. If an exact pin cannot be represented, hold it. Do not work around a missing route with a nested CLI, an unapproved service or a different provider.
 
-Signs: you can start subagents, but only on your own provider's models (plain Claude Code with its Agent tool, Codex with `spawn_agent`, Antigravity with `invoke_subagent`, Gemini CLI with its agent tools).
+## Expand a local T3 shortlist
 
-- The cross-provider members of the roster are out of reach. Say so in one line with the plan; the user may want to move the task to a session that has them. Then carry on.
-- Field the team from the models you do have, in the roster's roles. This is the one exception SKILL.md allows to its rule against stand-ins: the whole roster is out of reach and you have said so. Use one auditor for the second row of the size table and two, with different focuses, for the third and fourth.
-- High-stakes work here has no auditor from another provider, which is on the mandate's stop list. Say it in the mandate message at the start, so the user decides once and you are not stopped at the end.
-- Builders get an isolated checkout where the tool offers one. Where it does not, run builders one after another, or side by side under the shared-checkout brief in [briefs.md](briefs.md), each on its own files.
-- Auditors are fresh subagents that were not given your conclusions, each with a different focus. If you are already the strongest model available, a fresh run of the same model is the auditor.
-- Set model and effort through whatever the subagent tool accepts; check its schema. A `model-sommelier` skill, where installed, has the details for each runtime.
-- Claude Code has a `fallbackModel` setting and a `--fallback-model` flag: models tried in order when the primary is overloaded or unavailable. Where one is set, a subagent can run on a different model than you asked for. If the tool's result does not name the model that ran, you cannot confirm it; say so only where the difference matters, which is a stronger model auditing a weaker one's work.
-- Independence is weaker here, because every member shares a family. Make up for it: have a stronger model audit a weaker model's work where you can, give auditors the code and the task but not the builder's reasoning, and lean harder on your own verification of each important finding.
-- Say in the report that the audits were same-provider.
+Use the [read-only helper](../scripts/t3_catalog.py) for **unfiltered local** capabilities with omissions, favorites or an inherited model. T3 can pin legacy entries in the live list. Prefer a full live inventory with lifecycle data where supported. Skip local matching for remote environments, searches or an uncertain data directory. Search counts apply only to the matches.
 
-## 3. Another orchestration tool
+With Python 3.9+ and local reads available, run `python3 "<skill-directory>/scripts/t3_catalog.py" --unfiltered` from the installed skill. Supply JSON on stdin from the existing result. Include eligible instances, every listed ID in order, any `favorite` flags and the inherited instance when present. The input can look like this.
 
-Signs: an installed skill or command for running other agents as workers.
+```json
+{"inheritedProviderInstanceId":"studio-2","providers":[{"providerInstanceId":"studio-2","driverKind":"studio","canRunChildTask":true,"constraints":[],"models":[{"id":"lab/current","favorite":true}],"omittedModels":1}]}
+```
 
-- Load that skill and use it to start roster members on other providers. The roles, the loop and the budgets in SKILL.md stay the same; only the way a member is started changes.
-- A runtime's own team mode (an agent-teams feature, a `/teamwork` or `/swarm` command) plans and reviews in its own way and may need a paid plan. Use one only when the user asks for it by name.
+- Keep live controls and permissions. Mark `additionalModels` as snapshot candidates, match by instance and retain provider warnings. Show selectable reasoning levels and reported defaults. Use `role: "reasoning"` as metadata only. Pass the exact option ID and typed value for an authorized launch. With `optionsUnknown`, never assume an unverified control.
+- Hide `isLegacy` entries and zero-based `listedLegacyIndexes` in the original live list before merging or numbering. `hiddenLegacy` counts both listed and recovered legacy entries. Keep `unresolved` separate and report its reason. Page long results in memory.
+- On “Show legacy”, reuse the same input with `--include-legacy`. Mark legacy entries and append choices without changing existing numbers. For an exact user or roster pin, look up that ID only in the expanded result. Never choose legacy automatically or use it to retry a refusal.
+- The helper checks provider identity, listed IDs, order and omission count. It skips retained, incomplete or over-24-hour snapshots. Workspace models can differ. If matching fails, keep the live list and label unknown status and gaps. Do not infer lifecycle from a model name.
+- Use `--local` for a requested machine inventory only. It lacks project permissions. Do not persist the catalog, dump settings or turn a machine-only entry into a launch route.
 
-## 4. Other model command-line tools on the machine
+## Native agents
 
-Signs: no delegation tool, but command-line programs for other providers are installed and signed in.
+| Host | What to check |
+| --- | --- |
+| Codex | `spawn_agent` model and reasoning settings require a fresh `fork_turns: "none"` where supported. Full history can inherit settings and your conclusions. Use fresh reviewers with self-contained briefs. A registered role's TOML may override a spawn. |
+| Claude Code | Agent calls may accept only model aliases and optional effort. A definition can pin a full ID. Check effective settings, forced overrides, tool allowlists and `maxTurns`. Do not override a deliberate profile pin. |
+| Antigravity | `invoke_subagent` may offer only a `Model` tier. File pins can win. No tier guarantees an exact ID. Inheritance follows the executor. Confirm the selected workspace and available tools. |
+| Gemini CLI | `invoke_agent` may expose only an agent name and prompt. Use a suitable registered profile or inheritance. Check file model pins and time or turn limits. |
+| Other | Use listed model, profile, sandbox and effort controls. Omit fields the tool lacks. Treat a required but unavailable setting as unresolved. |
 
-- Running one headless spends on an account the session does not track and works outside the harness's view. It belongs in the mandate: name the tool and what it will run in the one message, and use it only once the user has agreed.
-- If the session does have a delegation tool and a provider is simply unavailable through it, this is not a way around that. Report the member as missing instead.
+Do not assume global rules or installed profiles travel with a child. In particular T3 can use a private Antigravity home. Include consequential project rules directly in every brief. A gateway can run another vendor's model. Use the underlying vendor for independence and the actual route for billing and permissions.
 
-## 5. No way to start another agent
+## Reduced teams
 
-- Do the roles yourself, in sequence: plan, build, then a separate review pass in which you reread the diff as if someone else wrote it, with the project's checks run in between.
-- The audit budget still holds: one review pass, one re-check of the fixes.
-- Say in the report that this was one model reviewing its own work, so the result has not had an independent audit.
+With only one provider, keep open assignments on it. Use fresh contexts, separate review focuses and a stronger reviewer where available. For a full set use two fresh reviewers. Report same-provider coverage and verify the consequential findings yourself. A named reviewer on another provider stays unresolved.
 
-## 6. Waiting, wake-ups and stalled members
+Without a child tool, perform direct work and one distinct review pass over the diff or artifact where the user allows it. State that review was by the author. A required independent reviewer cannot be replaced this way. Preserve the high-stakes shipping decision and the same audit budget.
 
-A member that hangs produces no completion event, so a coordinator that only waits for events can wait for hours. SKILL.md asks for a time budget per member, treats twice the budget as the deadline, and asks for one wake-up, kept at the earliest deadline among the members still running and moved on when it fires or that member reports. Members started together usually share a budget, so this is often a single wake-up per stage. At the deadline an unfinished member is stopped and whatever it has produced is taken, including when it is waiting on a question. A builder continued after that gets a fresh budget and a new wake-up.
+## Permissions and resources
 
-- **T3 Code.** A delegated child's completion wakes the coordinator's thread, so do not poll. For the deadline, create one scheduled task bound to the current thread with `schedule_task` and a `once` schedule set to that moment, with a prompt such as "Check the team members still running; stop any that are past their deadline, then continue." At the wake-up, look at a running child with `t3_thread_read` (activity view) and `t3_pending_request`, not `task_status`, which is for finished tasks. Stop a child with `task_cancel`. Delete the scheduled task with `delete_scheduled_task` once every member has reported.
-- **Claude Code.** A background subagent notifies the session when it finishes; a foreground one blocks until it does. `maxTurns` in an agent definition bounds a worker, and a worker cut off by it returns partial output. If the session has a scheduling or wake-up tool, use it for the deadline as above.
-- **Codex.** `spawn_agent` copies the parent's whole conversation into the new agent unless `fork_turns` is `"none"`. Start every auditor with `fork_turns: "none"` and a complete brief, or it inherits your conclusions and is not independent. `wait_agent` takes a timeout, so wait in bounded steps and act on the agents that have reported instead of waiting for all of them; `list_agents` shows what is running and `interrupt_agent` stops one that is past its deadline.
-- **Antigravity.** Subagents started with `invoke_subagent` run concurrently and report when done; `send_message` answers or continues one. `manage_subagents` lists them and stops one, and stopping a subagent that works in a branched workspace deletes that workspace, so take its work out first. For the deadline, `schedule` sets a one-time wake-up; cancel it with `manage_task` once every member has reported.
-- **Anywhere.** State the time budget in every brief and ask the member to hand back what it has when the time is spent. If the harness has no timer at all, say in the one-line wait note when you expect to be back, so the user knows that a longer silence means a stall.
+Leave permissions inherited unless a narrower mode was requested. A child cannot exceed its parent's permissions. A supervised session can prompt for each member's actions. Explain once that the user can pre-approve routine commands in the host's settings if allowed. Do not change those settings. Supervision pauses for approval and does not enforce read-only access.
 
-These tool names were read from each runtime on the date above. Check them against the session's own tool list before relying on one.
+Where possible choose an actual read-only sandbox or tool allowlist. For review, compare the starting and ending checkout state including HEAD, index, tracked changes, untracked paths and contents. Status alone misses a new edit to an already modified file. Protect unrelated work. If the snapshot changed during review, identify which conclusions still apply and report incomplete coverage.
 
-What each harness actually enforces versus what depends on the coordinator or prompt:
+For more than three simultaneous workers (excluding the coordinator), mention the worker count and that disabling unused tool servers can save memory. Leave the choice to the user. If capacity is limited, batch workers without dropping review coverage. Avoid enabling paid teams, workflows or persistent settings.
 
-| Harness | Turn or timeout cap | Read-only isolation | Spend ceiling |
-| --- | --- | --- | --- |
-| T3 Code (`delegate_task`) | Coordinator-enforced (`schedule_task` + `task_cancel`) | Prompt + post-audit git fingerprint | None in skill |
-| Claude Code (native Agent) | Native `maxTurns` on agent profile | Tool allowlist on read-only profiles | None in skill |
-| Codex (`spawn_agent`) | Coordinator-enforced (`wait_agent` + `interrupt_agent`) | Prompt + git check (inherits sandbox) | None in skill |
-| Antigravity (`invoke_subagent`) | Coordinator-enforced (`schedule` + `manage_task`) | Built-in `research` sandbox; prompt on custom profiles | None in skill |
-| Gemini CLI (`invoke_agent`) | Native `max_turns` and `timeout_mins` on agent profile | Tool allowlist on read-only profiles | None in skill |
+## Waiting and recovery
 
-- **Coordinator timers are not independent kill-switches.** Where a harness has no native turn or timeout cap, stopping a runaway member depends on the coordinator waking up and cancelling it. Use native caps wherever the runtime offers them.
-- **Spend limits live outside the skill.** Neither `team-up` nor `model-sommelier` can enforce dollar or token ceilings. Set budgets or alerts in each provider's billing console, and note that some providers distinguish alerts from enforced limits or document an enforcement delay.
+First determine whether work stopped for safety, permission, capacity, timeout or a technical failure. If uncertain, preserve the partial result and check the host's status before retrying. The [stop rules](../SKILL.md#when-a-member-is-missing-or-fails) take precedence over ordinary timeout recovery and team substitutions.
 
-A member stopped at its deadline is handled as a missing one: use what it produced, carry on, and say so in the wait note and the report.
+Use the roster's budget or 15 minutes for a scout, 30 for a reviewer, 45 for a builder. Ask each to return its partial result at budget. Twice the budget is the deadline. Native caps can stop work sooner. A coordinator deadline is only as reliable as the host's notifications and timeout support. Neither is a spending limit.
 
-A member whose provider ran out of usage may not fail at all. Some harnesses hold it and continue it when the limit resets (T3 Code's "Resume after usage limits"), which can be hours later. The deadline covers this: a member still waiting at its deadline is stopped like any other.
+- Advance independent work. When blocked, use completion events or a bounded native wait such as `wait_agent`. Follow the host if it requires returning control. Keep one permitted deadline wake-up for the earliest active member where available. Move it as members finish and clear it when done. Do not install automations or poll. If no timer is available, disclose the expected time without promising automatic cancellation.
+- Answer a member's question yourself if already decided. At the deadline inspect once, preserve work and stop the member, even if waiting on an answer. Some hosts remove an isolated workspace when cancelled. Save useful changes first. Respect user cancellations.
+- For a partial builder, finish a small remainder locally or allow one narrower continuation of the same builder with a new budget. Then finish directly or report the specific blocker. An auditor's partial result covers only what it checked. Use the missing-member and shipping rules in `SKILL.md`.
 
-## 7. Permission modes and harness prompts
-
-The mandate in SKILL.md covers what this skill asks the user. The harness can also prompt, for each tool call a member makes, and those prompts land on the user just the same. How often it prompts is set by the session's permission mode. The user chooses that mode; do not change it or the permission settings yourself.
-
-Most harnesses offer some of these four levels. The names are T3 Code's, with its identifier in brackets; not every provider offers all four.
-
-| Mode | The harness asks about | What it means for a team run |
-| --- | --- | --- |
-| Supervised (`approval-required`) | every command and file change | Every member's prompts reach the user, so the one go-ahead cannot hold for harness prompts. Say so once, with the plan, and carry on. |
-| Auto-accept edits (`auto-accept-edits`) | commands, not edits | Fits a member that only writes files, such as documentation. A builder that runs tests still prompts. |
-| Auto (`auto`) | what the provider's own check does not treat as routine | The fit for a coordinator and for builders in their own checkouts. Providers without such a check still ask. |
-| Full access (`full-access`) | nothing, except where a provider still prompts or blocks an action | Do not count on the harness to stop an outward step. Treat the mandate as the only gate and hold to it exactly. |
-
-- Read the session's mode at the start where the harness shows it (in T3 Code, `orchestrator_capabilities` and `t3_thread_configure` both return `runtimeMode`).
-- Members inherit the coordinator's mode by default, and a member cannot be given a wider mode than the coordinator's. Whether a member can reach the user differs. A provider's own subagent (Claude Code, Codex) cannot ask the user, and in a non-interactive run an action that needs fresh approval fails and returns an error. A child started with T3 Code's `delegate_task` can raise a question or an approval, which reaches the user through the parent thread; answer a question yourself where the brief or the mandate already settles it.
-- Providers differ inside a mode. T3 Code's [permission modes page](https://github.com/pingdotgg/t3code/blob/main/docs/user/permission-modes.md) lists them: OpenCode has no Auto mode and asks as it does when supervised, and Antigravity and Claude can still prompt in Full access.
-- Leave members on the inherited mode. Give one a narrower mode only when the user or the roster asks for that member to be supervised (in T3 Code, `runtimeMode` on `delegate_task`), and count its approval prompts as part of what the user asked for.
-- A narrower mode is not a read-only lock. A supervised auditor pauses for approval; it is not prevented from editing once approved, and its pauses can run it past its deadline. An auditor is kept read-only by its brief and by checking afterwards that the checkout is unchanged.
-- Before a long team run in a mode that prompts, suggest once that the user pre-approves the routine commands (tests, the build, the linter, version-control reads) in the harness's permission settings, or moves the session to a mode that does not prompt for them.
-- An approval a member reports having received from another agent is not the user's approval.
-
-## 8. Goals and side questions
-
-Two harness features change how a long team run feels to the user. Both are typed by the user; you cannot start either.
-
-**A goal.** Claude Code and Codex have a `/goal` command: the user states a completion condition and the harness keeps the session working across turns until it is met. In Claude Code a separate small model judges after each turn, from what you have written in the conversation and without running tools; Codex judges for itself.
-
-- Treat an active goal's condition as part of the request and put it on the finish line. If it names an outward step ("merged and deployed to staging"), read it as SKILL.md reads any request: it is a go-ahead for that step on that target.
-- The budgets still hold. A goal does not buy a third review round or work that is off the finish line. When the audit budget is spent and the condition is unmet, say plainly what is unmet and why, and stop; the user can then clear the goal or ask for another round.
-- Report in the conversation what the judge needs to see: the check that ran and its result, not only "done".
-- While members are running, the harness may prompt you to continue. Give the same one-line wait note. Do not poll, and do not start work that is off the finish line to look busy.
-
-**A side question.** Claude Code's `/btw` answers a question from what is already in the conversation, without tools, and the exchange never enters the conversation history. T3 Code's `/side` and `/btw` open a side chat that starts with what the thread knows while the thread keeps working. Either way you do not see the question, so nothing asked there changes the mandate or the finish line. A user who wants the task changed sends an ordinary message.
-
-## 9. Machine load
-
-Every member is a whole agent session on the user's machine. In most harnesses each session starts its own copy of every tool server (MCP server) and plugin it is configured with, whether or not the task uses them. One published measurement of a single session found servers started through `npx` or built on Node at 160 to 345 MB each and compiled ones at 11 to 14 MB; nineteen open sessions came to 371 server processes and 11 GB of swap on a 24 GB laptop.
-
-- The cap of three builders at a time already bounds this, and the audit set starts after the builders have finished. Stop each member as soon as its work is in.
-- Signs of a machine out of memory: members that fail to start or die without output, commands that time out, a session that crawls. Run fewer members at a time before you conclude a member is missing; do not drop an audit to save memory.
-- When more than three members will run at the same time (the audit set with an extra reviewer is four), add one line to the plan: how many will run together, and that turning off the tool servers the task does not need saves memory. It is information, not a question, and the setting is the user's to change, not yours.
+A host goal contributes a finish condition, never more review rounds. If the audit budget is exhausted report any unmet condition and evidence. A side question need not interrupt unrelated work. Only a new instruction in the active task changes the mandate.

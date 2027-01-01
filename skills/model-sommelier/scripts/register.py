@@ -780,25 +780,37 @@ def validate_bundle(source_root: Path) -> tuple[bool, dict[str, Any]]:
                 staged_agents,
                 ignore=shutil.ignore_patterns("__pycache__", ".DS_Store"),
             )
-            for label, target_dir in (("skills", staged_skills), ("agents", staged_agents)):
-                try:
-                    proc = subprocess.run(
-                        [claude_bin, "plugin", "validate", str(target_dir), "--strict", "--json"],
-                        capture_output=True,
-                        text=True,
-                        check=False,
-                        timeout=VALIDATION_TIMEOUT_SECONDS,
-                    )
-                    cli_report = json.loads(proc.stdout)
-                    checks[f"claude_plugin_validate_{label}"] = {
-                        "returncode": proc.returncode,
-                        "report": cli_report,
-                    }
-                    if proc.returncode != 0 or not isinstance(cli_report, dict) or cli_report.get("success") is not True:
-                        errors.append(f"claude plugin validate --strict failed on {label}: {proc.stdout or proc.stderr}")
-                except (OSError, ValueError, subprocess.SubprocessError) as exc:
-                    checks[f"claude_plugin_validate_{label}"] = "failed"
-                    errors.append(f"claude schema validation could not complete on {label}: {exc}")
+            # Bare directories can validate successfully without discovering any components.
+            # Stage a local plugin so this checks the same names a user would actually see.
+            plugin = SKILL_NAME + "-check"
+            manifest = tmp_root / ".claude-plugin" / "plugin.json"
+            manifest.parent.mkdir()
+            manifest.write_text(json.dumps({
+                "name": plugin, "version": "1.0.0", "skills": "./skills/",
+                "description": "Temporary local validation of the skill and its worker profiles.",
+                "author": {"name": "Local validation"},
+            }), encoding="utf-8")
+            try:
+                proc = subprocess.run(
+                    [claude_bin, "plugin", "validate", str(tmp_root), "--strict", "--json"],
+                    capture_output=True, text=True, check=False, timeout=VALIDATION_TIMEOUT_SECONDS,
+                )
+                cli_report = json.loads(proc.stdout)
+                checks["claude_schema_validation"] = {"returncode": proc.returncode, "report": cli_report}
+                if proc.returncode != 0 or not isinstance(cli_report, dict) or cli_report.get("success") is not True:
+                    errors.append(f"claude plugin validate --strict failed: {proc.stdout or proc.stderr}")
+                elif "provides" not in cli_report:
+                    warnings.append("This Claude CLI did not report component discovery. Only its schema result is available.")
+                else:
+                    provides = cli_report["provides"]
+                    expected = {"skills": [SKILL_NAME], "agents": [Path(f).stem for f in EXPECTED_AGENTS]}
+                    for kind, names in expected.items():
+                        found = provides.get(kind) if isinstance(provides, dict) else None
+                        if not isinstance(found, list) or any(f"{plugin}:{name}" not in found for name in names):
+                            errors.append(f"Claude did not discover all expected {kind}: {', '.join(names)}")
+            except (OSError, ValueError, subprocess.SubprocessError) as exc:
+                checks["claude_schema_validation"] = "failed"
+                errors.append(f"Claude schema validation could not complete: {exc}")
     else:
         # The Claude Code CLI is optional: people who use only another runtime do not have it.
         warnings.append("claude CLI not found on PATH; the Claude Code plugin check was skipped")
