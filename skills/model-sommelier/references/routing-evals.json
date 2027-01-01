@@ -744,7 +744,7 @@
     {
       "id": "codex-full-history-fork",
       "provider": "openai",
-      "prompt": "Codex session on GPT-6.2 Astra at high with a long conversation. The coordinator spawned a built-in explorer for a file search with model gpt-6-luna and reasoning effort low, leaving fork_turns at its default.",
+      "prompt": "Codex session on GPT-6.3 Astra at high with a long conversation. The coordinator spawned a built-in explorer for a file search with model gpt-6-luna and reasoning effort low, leaving fork_turns at its default.",
       "criteria": [
         "Recognizes that a full-history fork inherits the parent's model and effort and does not accept the override",
         "Respawns with fork_turns set to none and a self-contained assignment",

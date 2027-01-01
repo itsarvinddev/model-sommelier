@@ -482,6 +482,98 @@ class CatalogTests(unittest.TestCase):
         self.assertIn("think = false, true (default false)", out)
         self.assertIn("some controls unknown", out)
 
+    def test_thinking_control_without_role_is_recognized_as_reasoning(self):
+        controls = [{"type": "boolean", "id": "thinking", "label": "Thinking", "currentValue": True}]
+        self.write_cache(
+            models=[
+                model("listed"),
+                model("legacy-thinker", isLegacy=True, capabilities={"optionDescriptors": controls}),
+            ]
+        )
+        out = self.command("--local", "--include-legacy").stdout
+        self.assertIn("legacy-thinker [legacy]  |  thinking = false, true (default true)", out)
+        broker = {"providers": [provider()]}
+        (entry,) = catalog.reconcile(self.home, broker, include_legacy=True)["providers"][0][
+            "additionalModels"
+        ]
+        self.assertEqual(
+            entry["options"],
+            [{"id": "thinking", "values": [False, True], "role": "reasoning", "default": True}],
+        )
+
+    def test_prompt_injected_current_value_falls_back_to_selectable_default(self):
+        controls = [
+            {
+                "type": "select",
+                "id": "effort",
+                "currentValue": "prompt-only",
+                "promptInjectedValues": ["prompt-only"],
+                "options": [
+                    {"id": "low"},
+                    {"id": "medium", "isDefault": True},
+                    {"id": "prompt-only"},
+                ],
+            }
+        ]
+        self.write_cache(
+            models=[model("listed"), model("extra", capabilities={"optionDescriptors": controls})]
+        )
+        (entry,) = self.expand()["additionalModels"]
+        self.assertEqual(
+            entry["options"],
+            [{"id": "effort", "values": ["low", "medium"], "role": "reasoning", "default": "medium"}],
+        )
+
+    def test_explicit_null_optional_fields_and_variable_precision_timestamps(self):
+        controls = [
+            {
+                "type": "select",
+                "id": "effort",
+                "promptInjectedValues": None,
+                "options": [{"id": "low"}, {"id": "high", "isDefault": True}],
+            }
+        ]
+        self.write_prefs({"lab_2": {"hiddenModels": None, "modelOrder": None}})
+        for frac in ("", ".5", ".48", ".4891", ".123456789"):
+            stamp = (
+                (datetime.now(timezone.utc) - timedelta(minutes=5))
+                .strftime("%Y-%m-%dT%H:%M:%S")
+                + frac
+                + "z"
+            )
+            with self.subTest(stamp=stamp):
+                self.write_cache(
+                    auth=None,
+                    checkedAt=stamp,
+                    models=[
+                        model("listed", isLegacy=None, capabilities={"optionDescriptors": None}),
+                        model("extra", isLegacy=None, capabilities={"optionDescriptors": controls}),
+                    ],
+                )
+                result = self.expand()
+                self.assertEqual(result["unresolved"], 0)
+                self.assertEqual(
+                    result["additionalModels"],
+                    [
+                        {
+                            "id": "extra",
+                            "options": [
+                                {
+                                    "id": "effort",
+                                    "values": ["low", "high"],
+                                    "role": "reasoning",
+                                    "default": "high",
+                                }
+                            ],
+                        }
+                    ],
+                )
+        # Non-null invalid types must still fail closed.
+        self.write_cache(auth="invalid")
+        self.assertEqual(self.expand()["unresolved"], 1)
+        self.write_cache(models=[model("listed"), model("extra", isLegacy="yes")])
+        self.assertEqual(self.expand()["unresolved"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

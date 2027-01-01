@@ -759,6 +759,40 @@ class RegistrationTests(unittest.TestCase):
         self.assertEqual(status, 0, output.getvalue())
         self.assertTrue((source / "SKILL.md").is_file())
 
+    def test_running_from_symlinked_installed_skill_folder_preserves_link(self):
+        from contextlib import redirect_stdout
+        import io
+        shared = make_bundle(self.root / ".agents" / "skills" / "model-sommelier")
+        config = self.root / ".claude"
+        linked = config / "skills" / "model-sommelier"
+        linked.parent.mkdir(parents=True)
+        rel_target = os.path.relpath(shared, linked.parent)
+        linked.symlink_to(rel_target, target_is_directory=True)
+        invoked = linked.parent.resolve() / linked.name
+
+        output = io.StringIO()
+        with patch.object(register, "skill_root", return_value=shared.resolve()), \
+                patch.object(register, "invoked_skill_root", return_value=invoked), \
+                redirect_stdout(output):
+            status = register._run(self.cli("--install", "--claude-dir", config, "--json"))
+        report = json.loads(output.getvalue())
+        self.assertEqual(status, 0, report)
+        self.assertEqual([item["kind"] for item in report["entries"]], ["agent"] * 3)
+        self.assertEqual(os.readlink(linked), rel_target)
+        for name in register.EXPECTED_AGENTS:
+            self.assertTrue((config / "agents" / name).is_symlink())
+
+        output = io.StringIO()
+        with patch.object(register, "skill_root", return_value=shared.resolve()), \
+                patch.object(register, "invoked_skill_root", return_value=invoked), \
+                redirect_stdout(output):
+            status = register._run(self.cli("--uninstall", "--claude-dir", config, "--json"))
+        self.assertEqual(status, 0, output.getvalue())
+        self.assertTrue(linked.is_symlink())
+        self.assertEqual(os.readlink(linked), rel_target)
+        for name in register.EXPECTED_AGENTS:
+            self.assertFalse((config / "agents" / name).exists())
+
     def test_wrongly_typed_profile_field_is_a_clean_rejection(self):
         path = self.source / "assets" / "agents" / "claude-code" / "economy-reader.md"
         original = path.read_text()

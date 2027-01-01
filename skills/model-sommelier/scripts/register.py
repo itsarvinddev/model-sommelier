@@ -63,6 +63,12 @@ def skill_root() -> Path:
     return Path(__file__).resolve().parent.parent
 
 
+def invoked_skill_root() -> Path:
+    """Skill folder as invoked, without resolving a top-level skill symlink."""
+    folder = Path(os.path.abspath(__file__)).parent.parent
+    return folder.parent.resolve() / folder.name
+
+
 # extension, personal base, project base, override option, register skill folder,
 # loads agent files that are symbolic links
 RUNTIMES = {
@@ -1040,12 +1046,16 @@ def _run_target(args: argparse.Namespace, source_root: Path, claude_dir: Path) -
     if RUNTIMES[args.runtime][4] and not agents_only:
         skill_destination = claude_dir / "skills" / SKILL_NAME
         try:
-            in_place = not skill_destination.is_symlink() and skill_destination.resolve() == source_root.resolve()
+            same_target = skill_destination.resolve() == source_root.resolve()
+            dest_entry = skill_destination.parent.resolve() / skill_destination.name
+            in_place = same_target and (
+                not skill_destination.is_symlink() or invoked_skill_root() == dest_entry
+            )
         except (OSError, RuntimeError):
             in_place = False
         if in_place:
-            # The helper is running from the installed skill folder (copied there by
-            # hand or by another installer), so there is nothing to register for it.
+            # The helper is running from the installed skill folder (copied or linked
+            # there by hand or by another installer), so leave the skill folder alone.
             agents_only = True
             notes.append(f"this helper is running from the installed skill folder {skill_destination}; only the profiles are handled")
     entries = expected_entries(source_root, claude_dir, args.runtime, agents_only)

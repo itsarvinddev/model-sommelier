@@ -8,7 +8,7 @@ The running host decides which tools and settings are available. This guide appl
 - Use `delegate_task` where required, including other providers, separate checkouts, background tasks or user-specified settings. Follow current rules for reviews, follow-ups and completion. Never work around an unavailable requested target by launching a provider CLI.
 - Before the first broker launch, reuse `orchestrator_capabilities` from this thread or call it once. If `team-up` already did this, use that result and any local additions. Follow host limits on subsequent calls, such as after an error or user-named provider change. Prefer an unfiltered catalog for general routing. Reserve `search` for a targeted lookup where permitted.
 
-Track tool, `providerInstanceId` and exact model `id` together. Inspect all instances, even those with the same `driverKind`. Filter on `canRunChildTask`, `canRunCrossProviderChildTask` for cross-provider work, `constraints`, allowed `runtimeModes` and the assignment's requirements. A disabled instance can list models. Favorites are preferences among eligible routes. Use vendor guidance for the underlying model and the selected instance's schema for controls. Two gateways serving the same model do not give independent model judgments.
+Track tool, `providerInstanceId` and exact model `id` together. Inspect all instances, including multiple accounts, router-backed instances (such as OpenRouter or CLIProxyAPI under a Claude instance) and ACP Registry or local ACP providers. Filter on `canRunChildTask`, `canRunCrossProviderChildTask` for cross-provider work, `constraints` (including organization managed-policy caps), allowed `runtimeModes` and the assignment's requirements. A disabled instance can list models, and some instance modes (such as ChatGPT-managed Codex) lack subagent support. Favorites are preferences among eligible routes. Use vendor guidance for the underlying model and the selected instance's schema for controls. Two gateways serving the same model do not give independent model judgments.
 
 ## Expand a local T3 shortlist
 
@@ -37,6 +37,8 @@ For example, if the chosen instance lists `variant` with values `low` and `high`
 
 ## Verify
 
-Treat `model` as requested and `executedModel` as observed only when populated. Check returned settings and results, and label missing evidence unknown. If a job fails, explain the reason once. Preserve explicit pins and respect host restrictions on retries and alternatives. A quota failure is a resource limit.
+Treat `model` as requested and `executedModel` as observed only when populated. Check returned settings and results, and label missing evidence unknown. Stopping the parent thread also stops its delegated children. Provider enforcement varies by mode: Claude and Antigravity can still prompt in Full access, `fx` does not forward sub-agent prompts in Supervised, and older ACP agents can report cumulative totals instead of per-turn token usage. If a job fails, explain the reason once. Preserve explicit pins and respect host restrictions on retries and alternatives. A quota failure is a resource limit.
+
+For local T3 usage and quota checks, `t3 usage limits` reads cached quotas without refreshing providers or spending reset credits, and `t3 usage tokens` or `t3 usage cost` prints JSON (use `--base-dir` or `T3CODE_HOME` for a custom data directory). Cost output estimates API prices and is not an exact bill.
 
 A worker can load different profiles and global rules from its coordinator. T3 can use a private Antigravity `GEMINI_HOME`. See [installation](installing.md) for profile setup. Give each worker a self-contained assignment with the relevant constraints.

@@ -39,7 +39,7 @@ For reliable activation name the skill. A host can limit automatic discovery or 
 
 ### In T3 Code
 
-Install the skills for the provider that coordinates the work. Workers get a self-contained assignment. T3's [delegation tools](https://github.com/pingdotgg/t3code/blob/main/docs/user/subagents.md) and a provider's native agents can list different models. The [routing guide](skills/model-sommelier/references/t3-code.md) covers the distinction.
+Install the skills for the provider that coordinates the work. Workers get a self-contained assignment. T3's [delegation tools](https://t3.codes/docs/subagents) and a provider's native agents can list different models. The [routing guide](skills/model-sommelier/references/t3-code.md) covers the distinction.
 
 > Team up, list my T3 models by provider with their reasoning levels and defaults. Don't launch anything.
 
@@ -56,7 +56,7 @@ python3 skills/team-up/scripts/t3_catalog.py --local --include-legacy
 
 This view lists recent snapshots of enabled, installed instances and flags provider warnings. Project permissions and workspace-specific models come from the live T3 session. See [how local discovery works](docs/team-up.md#how-t3-model-discovery-works).
 
-For Antigravity check the [T3 skill paths](https://github.com/pingdotgg/t3code/blob/main/docs/user/providers-antigravity.md#skills-and-attachments). A project installation in `.agents/skills/` is one option. For personal installations, a private T3 profile may need `~/.gemini/config/skills/`. The [installation guide](skills/model-sommelier/references/installing.md) covers links and optional profile registration.
+For Antigravity check the [T3 skill paths](https://t3.codes/docs/providers-antigravity#skills-and-attachments). A project installation in `.agents/skills/` is one option. For personal installations, a private T3 profile may need `~/.gemini/config/skills/`. The [installation guide](skills/model-sommelier/references/installing.md) covers links and optional profile registration.
 
 ## Choose your team
 

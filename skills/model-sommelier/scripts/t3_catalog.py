@@ -75,6 +75,7 @@ def reasoning_control(descriptor):
             "reasoning",
             "reasoningeffort",
             "reasoninglevel",
+            "thinking",
             "thinkinglevel",
             "thinkingeffort",
             "thoughtlevel",
@@ -87,11 +88,13 @@ def option(descriptor):
     require(isinstance(descriptor, dict))
     result = {"id": identifier(descriptor.get("id"))}
     default = descriptor.get("currentValue")
+    fallback_default = None
     if descriptor.get("type") == "boolean":
         values = [False, True]
     else:
         require(descriptor.get("type") == "select")
-        excluded = set(strings(descriptor.get("promptInjectedValues", [])))
+        raw_excluded = descriptor.get("promptInjectedValues")
+        excluded = set() if raw_excluded is None else set(strings(raw_excluded))
         choices = descriptor.get("options")
         require(isinstance(choices, list))
         values = []
@@ -100,13 +103,15 @@ def option(descriptor):
             name = identifier(choice.get("id"))
             if name not in excluded:
                 values.append(name)
-                if default is None and choice.get("isDefault") is True:
-                    default = name
+                if fallback_default is None and choice.get("isDefault") is True:
+                    fallback_default = name
     result["values"] = values
     if reasoning_control(descriptor):
         result["role"] = "reasoning"
     if isinstance(default, (str, bool)) and default in values:
         result["default"] = default
+    elif isinstance(fallback_default, str) and fallback_default in values:
+        result["default"] = fallback_default
     return result
 
 
@@ -122,7 +127,8 @@ def model_entry(model):
         return entry
     try:
         require(isinstance(capabilities, dict))
-        descriptors = capabilities.get("optionDescriptors", [])
+        raw_descriptors = capabilities.get("optionDescriptors")
+        descriptors = [] if raw_descriptors is None else raw_descriptors
         require(isinstance(descriptors, list))
         options = []
         for descriptor in descriptors:
@@ -155,6 +161,28 @@ def reasoning_summary(entry):
     return " | ".join(controls) or "no reasoning selector listed"
 
 
+def parse_timestamp(value):
+    text = identifier(value)
+    if text.endswith(("Z", "z")):
+        text = text[:-1] + "+00:00"
+    match = re.fullmatch(
+        r"(\d{4}-\d{2}-\d{2}[Tt ]\d{2}:\d{2}:\d{2})(?:\.(\d+))?([+-]\d{2}:\d{2})",
+        text,
+    )
+    require(match is not None, "invalid snapshot date")
+    base, frac, offset = match.groups()
+    if frac is not None:
+        # Python 3.9's fromisoformat only accepts 3 or 6 fractional digits.
+        frac = (frac + "000000")[:6]
+        text = f"{base}.{frac}{offset}"
+    else:
+        text = f"{base}{offset}"
+    try:
+        return datetime.fromisoformat(text)
+    except (TypeError, ValueError, OverflowError):
+        raise Unavailable("invalid snapshot date") from None
+
+
 def snapshot(home, instance, prefs, driver=None):
     require(INSTANCE.fullmatch(instance), "invalid provider instance")
     data = read_object(home / "caches" / (instance + ".json"))
@@ -164,7 +192,8 @@ def snapshot(home, instance, prefs, driver=None):
         and (driver is None or data["driver"] == driver),
         "provider identity mismatch",
     )
-    auth = data.get("auth", {})
+    raw_auth = data.get("auth")
+    auth = {} if raw_auth is None else raw_auth
     require(
         data.get("enabled") is True
         and data.get("installed") is True
@@ -180,23 +209,26 @@ def snapshot(home, instance, prefs, driver=None):
     )
     checked = identifier(data.get("checkedAt"))
     try:
-        stamp = datetime.fromisoformat(checked.replace("Z", "+00:00"))
-        age = datetime.now(timezone.utc) - stamp
+        age = datetime.now(timezone.utc) - parse_timestamp(checked)
     except (TypeError, ValueError, OverflowError):
         raise Unavailable("invalid snapshot date") from None
     require(timedelta(0) <= age <= MAX_AGE, "stale snapshot or clock mismatch")
 
-    pref = prefs.get(instance, {})
+    raw_pref = prefs.get(instance)
+    pref = {} if raw_pref is None else raw_pref
     require(isinstance(pref, dict), "invalid model preferences")
-    hidden = set(strings(pref.get("hiddenModels", [])))
-    order = strings(pref.get("modelOrder", []))
+    raw_hidden = pref.get("hiddenModels")
+    raw_order = pref.get("modelOrder")
+    hidden = set() if raw_hidden is None else set(strings(raw_hidden))
+    order = [] if raw_order is None else strings(raw_order)
     rank = {slug: i for i, slug in enumerate(order)}
     rows = data.get("models")
     require(isinstance(rows, list))
     visible = {}
     for row in rows:
         require(isinstance(row, dict) and isinstance(row.get("isCustom"), bool))
-        require(isinstance(row.get("isLegacy", False), bool))
+        is_legacy = row.get("isLegacy")
+        require(is_legacy is None or isinstance(is_legacy, bool))
         slug = identifier(row.get("slug"))
         if slug in hidden and not row["isCustom"]:
             continue
@@ -311,7 +343,9 @@ def browse(home, *, include_legacy=False):
             distinct.add(model["slug"])
             label = model["slug"] + (" [legacy]" if model.get("isLegacy") else "")
             print(f"    {label}  |  {reasoning_summary(model_entry(model))}")
-    print(f"\n{total} instance/model pairs shown, {len(distinct)} distinct model IDs.")
+    pair_word = "pair" if total == 1 else "pairs"
+    id_word = "ID" if len(distinct) == 1 else "IDs"
+    print(f"\n{total} instance/model {pair_word} shown, {len(distinct)} distinct model {id_word}.")
     print("Stale or unavailable data is excluded.")
     if hidden:
         print(f"{hidden} legacy entries hidden. Use --include-legacy to show them.")

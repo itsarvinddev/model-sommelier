@@ -116,7 +116,7 @@ The coordinator pauses before shipping if no review occurred, or if high-stakes 
 
 ### Which permission mode should I run it in?
 
-Keep the mode that suits your project. [T3 permission modes](https://github.com/pingdotgg/t3code/blob/main/docs/user/permission-modes.md) and provider policies can still prompt for commands or edits. You can request supervision for one member. Supervision pauses for approval and does not guarantee read-only access. The coordinator checks that the reviewed files stayed unchanged.
+Keep the mode that suits your project. [T3 permission modes](https://t3.codes/docs/permission-modes) and provider policies can still prompt for commands or edits. You can request supervision for one member. Supervision pauses for approval and does not guarantee read-only access. The coordinator checks that the reviewed files stayed unchanged.
 
 ### What happens when a worker stops?
 
@@ -133,9 +133,7 @@ More concurrent sessions can increase memory, tool and token use. The coordinato
 ## Learn more
 
 - [Coordination instructions](../skills/team-up/SKILL.md), [selection rules](../skills/team-up/references/roster.md) and [sample briefs](../skills/team-up/references/briefs.md)
-- [Earlier session observations and official sources](../skills/team-up/references/source-notes.md) and [behavioral scenarios](../skills/team-up/references/evals.json)
-
-![Earlier team session observations and the rules they informed](../assets/team-up-card.png)
+- [Official sources and discovery contracts](../skills/team-up/references/source-notes.md) and [behavioral scenarios](../skills/team-up/references/evals.json)
 
 ## License
 
